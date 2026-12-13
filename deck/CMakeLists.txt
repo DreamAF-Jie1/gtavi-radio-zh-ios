@@ -11,7 +11,7 @@ endif()
 set(CMAKE_CXX_FLAGS_RELEASE "-O2")
 
 # 上游内核头文件缺少 <cstdint>，Apple 工具链隐式包含、Linux GCC 不会
-add_compile_options(-include cstdint -include cstddef)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -include cstdint -include cstddef")
 
 # 引擎内核（由 fetch_engine.sh 拉到 engine/vendor）
 set(ENGINE_VENDOR ${CMAKE_CURRENT_SOURCE_DIR}/../engine/vendor)

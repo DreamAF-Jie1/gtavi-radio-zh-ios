@@ -486,10 +486,22 @@ struct SettingsView: View {
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 Text("串流字幕布局（按设备分别保存）").font(.caption).foregroundStyle(.secondary)
-                layoutSlider("iPad 字号缩放", key: \.padStreamScale, model: model, range: 0.4...1.2)
-                layoutSlider("iPad 上下位置", key: \.padStreamY, model: model, range: 0.55...0.98)
-                layoutSlider("iPhone 字号缩放", key: \.phoneStreamScale, model: model, range: 0.4...1.2)
-                layoutSlider("iPhone 上下位置", key: \.phoneStreamY, model: model, range: 0.55...0.98)
+                sliderRow("iPad 字号缩放", value: Binding(
+                    get: { model.settings.padStreamScale },
+                    set: { model.settings.padStreamScale = $0; model.applySettings() }
+                ), range: 0.4...1.2)
+                sliderRow("iPad 上下位置", value: Binding(
+                    get: { model.settings.padStreamY },
+                    set: { model.settings.padStreamY = $0; model.applySettings() }
+                ), range: 0.55...0.98)
+                sliderRow("iPhone 字号缩放", value: Binding(
+                    get: { model.settings.phoneStreamScale },
+                    set: { model.settings.phoneStreamScale = $0; model.applySettings() }
+                ), range: 0.4...1.2)
+                sliderRow("iPhone 上下位置", value: Binding(
+                    get: { model.settings.phoneStreamY },
+                    set: { model.settings.phoneStreamY = $0; model.applySettings() }
+                ), range: 0.55...0.98)
 
                 Toggle("播放游戏声音", isOn: Binding(
                     get: { model.settings.playStreamAudio },
@@ -565,6 +577,17 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(model.policeStatus.hasPrefix("已挂载") ? .green : .secondary)
             }
+        }
+    }
+
+    private func sliderRow(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Text(String(format: "%.2f", value.wrappedValue)).font(.caption2).foregroundStyle(.secondary)
+            }
+            Slider(value: value, in: range, step: 0.02)
         }
     }
 }

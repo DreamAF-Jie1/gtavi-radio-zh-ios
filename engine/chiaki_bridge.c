@@ -229,6 +229,8 @@ static int hex_to_bytes(const char *hex, uint8_t *out, size_t out_len)
 /* 视频开关：0 = 仅音频（默认，省电），1 = 音频+视频 */
 static int gs_video_enabled = 0;
 static int gs_bitrate_kbps = 0;
+
+void gs_chiaki_set_bitrate(int kbps) { gs_bitrate_kbps = kbps; }
 static gs_video_cb_t gs_video_cb = NULL;
 static void *gs_video_cb_user = NULL;
 

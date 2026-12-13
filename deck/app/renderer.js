@@ -7,6 +7,12 @@ const VOICES = [
 ];
 
 const $ = (id) => document.getElementById(id);
+
+const CHANNEL_META = [
+  { key: 'radio',  label: '电台' },
+  { key: 'npc',    label: '本地人' },
+  { key: 'police', label: '警察无线电' },
+];
 let cfg = null;
 
 function fillVoices(select, value) {
@@ -20,6 +26,28 @@ function fillVoices(select, value) {
   }
 }
 
+function buildChannelControls() {
+  const wrap = $('channels');
+  wrap.innerHTML = '';
+  for (const meta of CHANNEL_META) {
+    const row = document.createElement('div');
+    row.className = 'chrow';
+    row.innerHTML = `
+      <span class="cname">${meta.label}</span>
+      <label class="clabel">前缀<input type="color" data-key="${meta.key}" data-field="prefix"></label>
+      <label class="clabel">正文<input type="color" data-key="${meta.key}" data-field="text"></label>
+      <label class="clabel">字号<input type="range" min="0.3" max="1.6" step="0.02" data-key="${meta.key}" data-field="size"><em data-val="${meta.key}"></em></label>
+    `;
+    wrap.appendChild(row);
+  }
+  for (const input of wrap.querySelectorAll('input')) {
+    input.addEventListener('input', () => {
+      const c = readUi();
+      window.api.updateOverlay(c.overlay);
+    });
+  }
+}
+
 function applyToUi(c) {
   $('overlayEnabled').checked = !!c.overlay.enabled;
   $('overlayLocked').checked = !!c.overlay.locked;
@@ -27,7 +55,19 @@ function applyToUi(c) {
   $('fontSizeVal').textContent = c.overlay.fontSize;
   $('scale').value = c.overlay.scale;
   $('scaleVal').textContent = Number(c.overlay.scale).toFixed(2);
-  $('color').value = c.overlay.color;
+
+  const chans = c.overlay.channels || {};
+  for (const meta of CHANNEL_META) {
+    const st = chans[meta.key] || {};
+    const pre = document.querySelector(`input[data-key="${meta.key}"][data-field="prefix"]`);
+    const txt = document.querySelector(`input[data-key="${meta.key}"][data-field="text"]`);
+    const sz = document.querySelector(`input[data-key="${meta.key}"][data-field="size"]`);
+    if (pre) pre.value = st.prefix || '#FFFFFF';
+    if (txt) txt.value = st.text || '#FFFFFF';
+    if (sz) sz.value = st.size ?? 1;
+    const em = document.querySelector(`em[data-val="${meta.key}"]`);
+    if (em) em.textContent = Number(st.size ?? 1).toFixed(2);
+  }
 
   $('ttsEnabled').checked = !!c.tts.enabled;
   fillVoices($('ttsPolice'), c.tts.police);
@@ -42,7 +82,18 @@ function readUi() {
   cfg.overlay.locked = $('overlayLocked').checked;
   cfg.overlay.fontSize = Number($('fontSize').value);
   cfg.overlay.scale = Number($('scale').value);
-  cfg.overlay.color = $('color').value;
+  cfg.overlay.channels = cfg.overlay.channels || {};
+  for (const meta of CHANNEL_META) {
+    const pre = document.querySelector(`input[data-key="${meta.key}"][data-field="prefix"]`);
+    const txt = document.querySelector(`input[data-key="${meta.key}"][data-field="text"]`);
+    const sz = document.querySelector(`input[data-key="${meta.key}"][data-field="size"]`);
+    cfg.overlay.channels[meta.key] = {
+      ...(cfg.overlay.channels[meta.key] || {}),
+      prefix: pre ? pre.value : '#FFFFFF',
+      text: txt ? txt.value : '#FFFFFF',
+      size: sz ? Number(sz.value) : 1,
+    };
+  }
 
   cfg.tts.enabled = $('ttsEnabled').checked;
   cfg.tts.police = $('ttsPolice').value;
@@ -78,6 +129,7 @@ async function refreshSources() {
 
 async function boot() {
   cfg = await window.api.getConfig();
+  buildChannelControls();
   applyToUi(cfg);
   await refreshSources();
 
@@ -121,7 +173,7 @@ for (const id of ['fontSize', 'scale', 'ttsSpeed']) {
   });
 }
 
-for (const id of ['overlayEnabled', 'overlayLocked', 'color']) {
+for (const id of ['overlayEnabled', 'overlayLocked']) {
   $(id).addEventListener('change', () => {
     const c = readUi();
     window.api.toggleOverlay(c.overlay.enabled);

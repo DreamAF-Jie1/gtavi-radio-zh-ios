@@ -15,7 +15,15 @@ const TTS_CONFIG = path.join(ROOT, 'tts', 'config.toml');
 
 const DEFAULT_CONFIG = {
   audioDevice: '',
-  overlay: { enabled: true, x: 0.5, y: 0.82, scale: 1.0, fontSize: 44, color: '#FFD24D', locked: false },
+  overlay: {
+    enabled: true, x: 0.5, y: 0.82, scale: 1.0, fontSize: 48, locked: false,
+    channels: {
+      radio:  { prefix: '#9ED6FF', text: '#FFFFFF', size: 1.0,  prefixText: '电台：' },
+      music:  { prefix: '#9ED6FF', text: '#FFFFFF', size: 1.0,  prefixText: '' },
+      npc:    { prefix: '#FFB8D6', text: '#FFFFFF', size: 0.62, prefixText: '本地人：' },
+      police: { prefix: '#FFE59A', text: '#FFD24D', size: 0.52, prefixText: '警察无线电：' },
+    },
+  },
   tts: { enabled: true, police: 'chaowen', npc: 'huayan', radio: 'xiao_ya', speed: 1.0 },
   recognition: { silenceDb: -65, minVotes: 9, margin: 1.55 }
 };

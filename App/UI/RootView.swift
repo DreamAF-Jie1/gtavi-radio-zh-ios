@@ -21,6 +21,8 @@ struct RootView: View {
                         .ignoresSafeArea()
                 }
                 GiantSubtitleView(model: model, size: geo.size)
+                    .scaleEffect(streamLayoutScale(geo.size), anchor: .bottom)
+                    .offset(y: streamLayoutOffset(geo))
 
                 if model.streamingActive, model.settings.streamVideo, model.settings.showStreamStats {
                     VStack {
@@ -89,5 +91,19 @@ struct RootView: View {
 
     private func touch() {
         hudTick += 1
+    }
+
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    private func streamLayoutScale(_ size: CGSize) -> CGFloat {
+        guard model.streamingActive, model.settings.streamVideo else { return 1 }
+        return CGFloat(isPad ? model.settings.padStreamScale : model.settings.phoneStreamScale)
+    }
+
+    /// 把字幕整体压到画面底部，避免挡住中间画面
+    private func streamLayoutOffset(_ geo: GeometryProxy) -> CGFloat {
+        guard model.streamingActive, model.settings.streamVideo else { return 0 }
+        let y = isPad ? model.settings.padStreamY : model.settings.phoneStreamY
+        return geo.size.height * CGFloat(y - 0.86)
     }
 }

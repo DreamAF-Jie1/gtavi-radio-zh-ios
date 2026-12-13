@@ -64,6 +64,11 @@ struct Settings: Codable, Equatable {
     var showStreamStats = true
     /// 串流时播放游戏声音
     var playStreamAudio = true
+    /// 串流字幕布局（两套）
+    var padStreamScale: Double = 0.85
+    var padStreamY: Double = 0.86
+    var phoneStreamScale: Double = 0.8
+    var phoneStreamY: Double = 0.88
 
     /// 第二套账号（仅字幕模式用，例如小号）
     var altPsnId = ""
@@ -139,7 +144,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, playStreamAudio, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, playStreamAudio, padStreamScale, padStreamY, phoneStreamScale, phoneStreamY, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
@@ -167,6 +172,10 @@ struct Settings: Codable, Equatable {
         streamVideo = try container.decodeIfPresent(Bool.self, forKey: .streamVideo) ?? defaults.streamVideo
         showStreamStats = try container.decodeIfPresent(Bool.self, forKey: .showStreamStats) ?? defaults.showStreamStats
         playStreamAudio = try container.decodeIfPresent(Bool.self, forKey: .playStreamAudio) ?? defaults.playStreamAudio
+        padStreamScale = try container.decodeIfPresent(Double.self, forKey: .padStreamScale) ?? defaults.padStreamScale
+        padStreamY = try container.decodeIfPresent(Double.self, forKey: .padStreamY) ?? defaults.padStreamY
+        phoneStreamScale = try container.decodeIfPresent(Double.self, forKey: .phoneStreamScale) ?? defaults.phoneStreamScale
+        phoneStreamY = try container.decodeIfPresent(Double.self, forKey: .phoneStreamY) ?? defaults.phoneStreamY
         altPsnId = try container.decodeIfPresent(String.self, forKey: .altPsnId) ?? defaults.altPsnId
         altRegistKey = try container.decodeIfPresent(String.self, forKey: .altRegistKey) ?? defaults.altRegistKey
         altHost = try container.decodeIfPresent(String.self, forKey: .altHost) ?? defaults.altHost

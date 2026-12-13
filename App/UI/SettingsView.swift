@@ -485,6 +485,12 @@ struct SettingsView: View {
                 ))
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
+                Text("串流字幕布局（按设备分别保存）").font(.caption).foregroundStyle(.secondary)
+                layoutSlider("iPad 字号缩放", key: \.padStreamScale, model: model, range: 0.4...1.2)
+                layoutSlider("iPad 上下位置", key: \.padStreamY, model: model, range: 0.55...0.98)
+                layoutSlider("iPhone 字号缩放", key: \.phoneStreamScale, model: model, range: 0.4...1.2)
+                layoutSlider("iPhone 上下位置", key: \.phoneStreamY, model: model, range: 0.55...0.98)
+
                 Toggle("播放游戏声音", isOn: Binding(
                     get: { model.settings.playStreamAudio },
                     set: { model.settings.playStreamAudio = $0; model.applySettings() }

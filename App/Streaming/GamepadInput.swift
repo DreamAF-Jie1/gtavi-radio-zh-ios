@@ -40,7 +40,7 @@ final class GamepadInput {
         let controllers = GCController.controllers()
         connectedName = controllers.first?.vendorName ?? ""
         for c in controllers {
-            c.playerIndex = 0
+            c.playerIndex = .index1
             if c.extendedGamepad == nil { continue }
             c.extendedGamepad?.valueChangedHandler = { [weak self] _, _ in
                 self?.sendCurrentState()

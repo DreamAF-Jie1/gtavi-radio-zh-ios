@@ -28,4 +28,4 @@ add_executable(recognize
 )
 
 target_include_directories(recognize PRIVATE ${ENGINE_VENDOR} ${CMAKE_CURRENT_SOURCE_DIR}/../engine)
-target_link_libraries(recognize PRIVATE pthread sqlite3)
+target_link_libraries(recognize PRIVATE pthread sqlite3 z)

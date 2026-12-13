@@ -78,7 +78,11 @@ struct GiantSubtitleView: View {
             Spacer(minLength: 14)
             if !policeMainMode {
                 policeList
-                    .padding(.trailing, cardVisible ? cardWidth + 10 : 0)
+            }
+
+            if model.settings.hudBarEnabled, !model.hudRows.isEmpty {
+                hudMarquee
+                    .padding(.top, 6)
             }
         }
         .onChange(of: model.radioTrack) { _, _ in
@@ -104,15 +108,6 @@ struct GiantSubtitleView: View {
                 .padding(.leading, 4)
                 .padding(.bottom, 6)
                 .frame(maxWidth: size.width * 0.46, alignment: .leading)
-            }
-        }
-        .overlay(alignment: isPhoneIdiom ? .bottomTrailing : .topTrailing) {
-            if cardVisible {
-                hudCard
-                    .padding(.top, isPhoneIdiom ? 0 : barSize * 4.4)
-                    .padding(.bottom, isPhoneIdiom ? 14 : 0)
-                    .padding(.trailing, 4)
-                    .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.3), value: model.hudRows.count)

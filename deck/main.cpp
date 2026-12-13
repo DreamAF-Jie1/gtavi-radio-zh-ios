@@ -165,11 +165,12 @@ int main(int argc, char **argv) {
     std::signal(SIGINT, on_signal);
     std::signal(SIGTERM, on_signal);
 
-    const char *kinds[3] = {"radio", "music", "npc"};
-    const int roles[3] = {0, 0, 1};
+    const char *kinds[4] = {"radio", "music", "npc", "police"};
+    const int roles[4] = {0, 0, 1, 2};
 
-    GS_Index *indices[3] = {nullptr, nullptr, nullptr};
-    SubStore stores[3];
+    GS_Index *indices[4] = {nullptr, nullptr, nullptr, nullptr};
+    SubStore stores[4];
+    bool police_loaded = false;
     char err[512];
 
     GS_Session *session = gs_session_new();
@@ -210,6 +211,32 @@ int main(int argc, char **argv) {
         std::fprintf(stderr, "[recognize] npc conversations not attached: %s\n", err);
     }
 
+    // 警用包（可选）：police/fp_index.bin + police/subtitles.sqlite
+    {
+        const std::string police_dir = a.packs + "/police";
+        const std::string police_fp = police_dir + "/fp_index.bin";
+        const std::string police_db = police_dir + "/subtitles.sqlite";
+        FILE *probe = std::fopen(police_fp.c_str(), "rb");
+        if (probe) {
+            std::fclose(probe);
+            if (stores[3].open(police_db)) {
+                const auto durs = stores[3].durations();
+                err[0] = '\0';
+                if (gs_session_attach_police(session, police_fp.c_str(), police_dir.c_str(),
+                                             durs.empty() ? nullptr : durs.data(), durs.size(),
+                                             3, err, sizeof(err))) {
+                    gs_session_set_police_enabled(session, 1);
+                    police_loaded = true;
+                    std::fprintf(stderr, "[recognize] police attached (tracks=%zu)\n", durs.size());
+                } else {
+                    std::fprintf(stderr, "[recognize] police attach failed: %s\n", err);
+                }
+            } else {
+                std::fprintf(stderr, "[recognize] police subtitles missing: %s\n", police_db.c_str());
+            }
+        }
+    }
+
     std::fprintf(stderr, "[recognize] ready: rate=%d channels=%d\n", a.rate, a.channels);
 
     const size_t chunk_frames = static_cast<size_t>(a.rate / 100);   // 10ms
@@ -244,7 +271,7 @@ int main(int argc, char **argv) {
             const bool locked = snap.state >= 1.5;
             const bool changed = locked && (lib != last_lib || track != last_track ||
                                             std::fabs(snap.pos_sec - last_pos) > 0.4);
-            if (changed && lib >= 0 && lib < 3 && track > 0) {
+            if (changed && lib >= 0 && lib < 4 && track > 0 && (lib < 3 || police_loaded)) {
                 std::string speaker;
                 const std::string text = stores[lib].cue_at(track, snap.pos_sec, speaker);
                 if (!text.empty()) {
@@ -270,7 +297,7 @@ int main(int argc, char **argv) {
     }
 
     gs_session_destroy(session);
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 4; ++i) {
         stores[i].close();
         if (indices[i]) gs_index_close(indices[i]);
     }

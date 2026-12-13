@@ -37,7 +37,7 @@ VOICES = {
 }
 
 # recognize 的 lib_index -> 频道
-LIB_CHANNEL = {0: "radio", 1: "radio", 2: "npc"}
+LIB_CHANNEL = {0: "radio", 1: "radio", 2: "npc", 3: "police"}
 PRIORITY = {"radio": 0, "npc": 1, "police": 2}
 
 DEFAULT_CONFIG = """[general]

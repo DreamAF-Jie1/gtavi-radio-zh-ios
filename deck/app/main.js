@@ -16,7 +16,7 @@ const TTS_CONFIG = path.join(ROOT, 'tts', 'config.toml');
 const DEFAULT_CONFIG = {
   audioDevice: '',
   overlay: {
-    enabled: true, x: 0.5, y: 0.82, scale: 1.0, fontSize: 48, locked: false,
+    enabled: true, x: 0.5, y: 0.82, scale: 1.0, fontSize: 48, locked: true,
     channels: {
       radio:  { prefix: '#9ED6FF', text: '#FFFFFF', size: 1.0,  prefixText: '电台：' },
       music:  { prefix: '#9ED6FF', text: '#FFFFFF', size: 1.0,  prefixText: '' },
@@ -51,18 +51,21 @@ function copyDir(src, dst) {
 async function ensureBundledResources(win) {
   fs.mkdirSync(ROOT, { recursive: true });
   const jobs = [
-    { check: RECOGNIZE_BIN, src: bundled('recognize'), kind: 'file', label: '识别程序' },
-    { check: path.join(PACKS_DIR, 'radio', 'fp_index.bin'), src: bundled('packs'), kind: 'dir', label: '字幕包' },
-    { check: path.join(ROOT, 'tts', 'piper', 'piper'), src: bundled('tts'), kind: 'dir', label: '语音包' },
+    { src: bundled('recognize'), dest: RECOGNIZE_BIN, kind: 'file', label: '识别程序',
+      done: () => fs.existsSync(RECOGNIZE_BIN) },
+    { src: bundled('packs'), dest: ROOT, kind: 'dir', label: '字幕包',
+      done: () => fs.existsSync(path.join(PACKS_DIR, 'radio', 'fp_index.bin')) },
+    { src: bundled('tts'), dest: ROOT, kind: 'dir', label: '语音包',
+      done: () => fs.existsSync(path.join(ROOT, 'tts', 'piper', 'piper')) },
   ];
   for (const job of jobs) {
-    if (fs.existsSync(job.check) || !fs.existsSync(job.src)) continue;
+    if (job.done() || !fs.existsSync(job.src)) continue;
     win?.webContents.send('install:progress', { label: job.label, status: 'copying' });
     if (job.kind === 'file') {
-      fs.copyFileSync(job.src, job.check);
-      fs.chmodSync(job.check, 0o755);
+      fs.copyFileSync(job.src, job.dest);
+      fs.chmodSync(job.dest, 0o755);
     } else {
-      copyDir(job.src, job.kind === 'dir' ? path.dirname(job.check) : ROOT);
+      copyDir(job.src, job.dest);
     }
     win?.webContents.send('install:progress', { label: job.label, status: 'done' });
   }
@@ -291,6 +294,18 @@ app.whenReady().then(() => {
     installed: fs.existsSync(path.join(PACKS_DIR, 'police', 'fp_index.bin')),
     path: path.join(PACKS_DIR, 'police'),
   }));
+
+  ipcMain.handle('overlay:unlockForEdit', (_e, seconds = 30) => {
+    if (!overlayWindow) return { ok: false };
+    overlayWindow.setIgnoreMouseEvents(false);
+    overlayWindow.show();
+    clearTimeout(global.__relockTimer);
+    global.__relockTimer = setTimeout(() => {
+      overlayWindow?.setIgnoreMouseEvents(true, { forward: true });
+      mainWindow?.webContents.send('overlay:relocked');
+    }, Math.max(5, seconds) * 1000);
+    return { ok: true, seconds };
+  });
 
   ipcMain.handle('overlay:position', (_e, patch) => {
     const cfg = loadConfig();

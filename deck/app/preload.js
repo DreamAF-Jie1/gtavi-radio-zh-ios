@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('api', {
   updateOverlay: (cfg) => ipcRenderer.invoke('overlay:update', cfg),
   toggleOverlay: (visible) => ipcRenderer.invoke('overlay:toggle', visible),
   setOverlayPosition: (patch) => ipcRenderer.invoke('overlay:position', patch),
+  unlockForEdit: (sec) => ipcRenderer.invoke('overlay:unlockForEdit', sec),
+  onOverlayRelocked: (cb) => ipcRenderer.on('overlay:relocked', () => cb()),
   policeImport: () => ipcRenderer.invoke('police:import'),
   policeStatus: () => ipcRenderer.invoke('police:status'),
   onInstallProgress: (cb) => ipcRenderer.on('install:progress', (_e, p) => cb(p)),

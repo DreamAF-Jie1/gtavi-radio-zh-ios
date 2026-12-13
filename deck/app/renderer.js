@@ -163,6 +163,17 @@ window.api.onState((st) => {
 
 $('refresh').addEventListener('click', refreshSources);
 
+$('editOverlay')?.addEventListener('click', async () => {
+  const res = await window.api.unlockForEdit(30);
+  $('current').textContent = res.ok
+    ? '字幕已解锁：可拖动位置、滚轮缩放（30 秒后自动锁定）'
+    : '叠加层未启用';
+});
+
+window.api.onOverlayRelocked?.(() => {
+  $('current').textContent = '字幕已锁定（点击穿透）';
+});
+
 for (const id of ['fontSize', 'scale', 'ttsSpeed']) {
   $(id).addEventListener('input', () => {
     $(`${id}Val`).textContent = id === 'fontSize'

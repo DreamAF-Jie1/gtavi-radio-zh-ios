@@ -21,6 +21,19 @@ struct RootView: View {
                         .ignoresSafeArea()
                 }
                 GiantSubtitleView(model: model, size: geo.size)
+
+                if model.streamingActive, model.settings.streamVideo, model.settings.showStreamStats {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            StreamStatsPanel()
+                                .padding(.top, 52)
+                                .padding(.trailing, 12)
+                        }
+                        Spacer()
+                    }
+                    .allowsHitTesting(false)
+                }
                 hud
             }
             .frame(width: geo.size.width, height: geo.size.height)

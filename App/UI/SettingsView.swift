@@ -469,6 +469,10 @@ struct SettingsView: View {
                     get: { model.settings.streamVideo },
                     set: { model.settings.streamVideo = $0; model.applySettings() }
                 ))
+                Toggle("显示延迟面板", isOn: Binding(
+                    get: { model.settings.showStreamStats },
+                    set: { model.settings.showStreamStats = $0; model.applySettings() }
+                ))
                 Text(model.settings.streamVideo
                      ? "拉取 1080p60 画面并接收手柄输入；字幕叠加在画面上"
                      : "仅音频模式：省电、延迟最低，只用于字幕识别")

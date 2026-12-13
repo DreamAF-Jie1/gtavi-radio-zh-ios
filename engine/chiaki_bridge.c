@@ -275,6 +275,11 @@ static void gs_apply_video_flags(ChiakiConnectInfo *info)
     }
 }
 
+uint64_t gs_chiaki_get_rtt_us(void)
+{
+    return gs_session_live ? gs_session.rtt_us : 0;
+}
+
 int gs_chiaki_linked(void)
 {
     const void *fns[] = {

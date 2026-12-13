@@ -64,6 +64,13 @@ struct Settings: Codable, Equatable {
     var showStreamStats = true
     /// 串流时播放游戏声音
     var playStreamAudio = true
+
+    /// 第二套账号（仅字幕模式用，例如小号）
+    var altPsnId = ""
+    var altRegistKey = ""
+    var altHost = ""
+    /// true = 仅字幕模式使用第二套账号
+    var altForSubtitleOnly = false
     var hudBarEnabled = true
     var policeSpeech = false
     var speechRadio = false
@@ -132,7 +139,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, playStreamAudio, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, playStreamAudio, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
@@ -160,6 +167,10 @@ struct Settings: Codable, Equatable {
         streamVideo = try container.decodeIfPresent(Bool.self, forKey: .streamVideo) ?? defaults.streamVideo
         showStreamStats = try container.decodeIfPresent(Bool.self, forKey: .showStreamStats) ?? defaults.showStreamStats
         playStreamAudio = try container.decodeIfPresent(Bool.self, forKey: .playStreamAudio) ?? defaults.playStreamAudio
+        altPsnId = try container.decodeIfPresent(String.self, forKey: .altPsnId) ?? defaults.altPsnId
+        altRegistKey = try container.decodeIfPresent(String.self, forKey: .altRegistKey) ?? defaults.altRegistKey
+        altHost = try container.decodeIfPresent(String.self, forKey: .altHost) ?? defaults.altHost
+        altForSubtitleOnly = try container.decodeIfPresent(Bool.self, forKey: .altForSubtitleOnly) ?? defaults.altForSubtitleOnly
         micGain = try container.decodeIfPresent(Double.self, forKey: .micGain) ?? defaults.micGain
         silenceDb = try container.decodeIfPresent(Double.self, forKey: .silenceDb) ?? defaults.silenceDb
         sensitivity = try container.decodeIfPresent(Int.self, forKey: .sensitivity) ?? defaults.sensitivity

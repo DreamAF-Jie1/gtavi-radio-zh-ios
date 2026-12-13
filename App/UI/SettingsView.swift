@@ -469,6 +469,22 @@ struct SettingsView: View {
                     get: { model.settings.streamVideo },
                     set: { model.settings.streamVideo = $0; model.applySettings() }
                 ))
+                Toggle("仅字幕模式使用小号", isOn: Binding(
+                    get: { model.settings.altForSubtitleOnly },
+                    set: { model.settings.altForSubtitleOnly = $0; model.applySettings() }
+                ))
+                TextField("小号 PSN Account-ID", text: Binding(
+                    get: { model.settings.altPsnId },
+                    set: { model.settings.altPsnId = $0; model.applySettings() }
+                ))
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+                TextField("小号 regist_key（注册后自动填入）", text: Binding(
+                    get: { model.settings.altRegistKey },
+                    set: { model.settings.altRegistKey = $0; model.applySettings() }
+                ))
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
                 Toggle("播放游戏声音", isOn: Binding(
                     get: { model.settings.playStreamAudio },
                     set: { model.settings.playStreamAudio = $0; model.applySettings() }

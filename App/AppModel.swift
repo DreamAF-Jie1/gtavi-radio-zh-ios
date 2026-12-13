@@ -977,21 +977,38 @@ final class AppModel: ObservableObject {
     }
 
     /// 开始串流（手动地址：Tailscale 子网路由 / 手动填 IP 时使用）
+    /// 按模式选择账号：仅字幕 → 小号，完整串流 → 主号
+    private func effectiveAccount() -> (psn: String, key: String, host: String) {
+        let useAlt = settings.altForSubtitleOnly && !settings.streamVideo
+        if useAlt {
+            return (settings.altPsnId, settings.altRegistKey,
+                    settings.altHost.isEmpty ? savedHostAddress : settings.altHost)
+        }
+        return (savedPsnId, savedRegistKey, savedHostAddress)
+    }
+
     func startStreaming(address: String, ps5: Bool, registKey: String,
                         onEvent: @escaping (String) -> Void) {
         stopCaptureForStreaming()
         installVideoPipelineIfNeeded()
         applyStreamProfile()
-        savedHostAddress = address
-        UserDefaults.standard.set(address, forKey: "gs.hostAddr")
-        lastStreamHost = DiscoveredHost(id: address, name: address, address: address,
+        // 按模式选账号：仅字幕 → 小号（若启用），完整串流 → 主号
+        let acct = effectiveAccount()
+        let useAddress = acct.host.isEmpty ? address : acct.host
+        let useKey = acct.key.isEmpty ? registKey : acct.key
+        let useMorning = (settings.altForSubtitleOnly && !settings.streamVideo && !acct.key.isEmpty)
+            ? (UserDefaults.standard.string(forKey: "gs.altMorning") ?? savedMorning)
+            : savedMorning
+        savedHostAddress = useAddress
+        UserDefaults.standard.set(useAddress, forKey: "gs.hostAddr")
+        lastStreamHost = DiscoveredHost(id: useAddress, name: useAddress, address: useAddress,
                                         isPS5: ps5, state: 1, appName: "")
         lastKnownStreamFrames = ChiakiStreamingClient.audioStats().frames
         streamConnectAt = ProcessInfo.processInfo.systemUptime
-        streamingLog = "连接 \(address)…"
-        _ = ChiakiStreamingClient.connect(host: address,
-                                          registKey: registKey,
-                                          morning: savedMorning,
+        streamingLog = "连接 \(useAddress)…"
+        _ = ChiakiStreamingClient.connect(host: useAddress,
+                                          registKey: useKey,
+                                          morning: useMorning,
                                           psnAccountId: "",
                                           ps5: ps5,
                                           engine: core.sessionHandle,

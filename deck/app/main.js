@@ -25,6 +25,41 @@ let overlayWindow = null;
 let recognizeProc = null;
 let ttsProc = null;
 
+function bundled(name) {
+  return path.join(process.resourcesPath, 'resources', name);
+}
+
+function copyDir(src, dst) {
+  fs.mkdirSync(dst, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, entry.name);
+    const d = path.join(dst, entry.name);
+    if (entry.isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
+}
+
+// 首次启动：把 AppImage 内置的 recognize / packs / tts 解到 ~/ps5-sub
+async function ensureBundledResources(win) {
+  fs.mkdirSync(ROOT, { recursive: true });
+  const jobs = [
+    { check: RECOGNIZE_BIN, src: bundled('recognize'), kind: 'file', label: '识别程序' },
+    { check: path.join(PACKS_DIR, 'radio', 'fp_index.bin'), src: bundled('packs'), kind: 'dir', label: '字幕包' },
+    { check: path.join(ROOT, 'tts', 'piper', 'piper'), src: bundled('tts'), kind: 'dir', label: '语音包' },
+  ];
+  for (const job of jobs) {
+    if (fs.existsSync(job.check) || !fs.existsSync(job.src)) continue;
+    win?.webContents.send('install:progress', { label: job.label, status: 'copying' });
+    if (job.kind === 'file') {
+      fs.copyFileSync(job.src, job.check);
+      fs.chmodSync(job.check, 0o755);
+    } else {
+      copyDir(job.src, job.kind === 'dir' ? path.dirname(job.check) : ROOT);
+    }
+    win?.webContents.send('install:progress', { label: job.label, status: 'done' });
+  }
+}
+
 function loadConfig() {
   try {
     const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
@@ -179,6 +214,9 @@ function startRecognition(cfg) {
 app.whenReady().then(() => {
   createMainWindow();
   createOverlay(loadConfig());
+  mainWindow?.webContents.once('did-finish-load', () => {
+    ensureBundledResources(mainWindow).catch((e) => console.error('bundle extract failed', e));
+  });
 
   ipcMain.handle('config:get', () => loadConfig());
   ipcMain.handle('config:set', (_e, cfg) => saveConfig(cfg));
@@ -187,6 +225,7 @@ app.whenReady().then(() => {
     recognize: fs.existsSync(RECOGNIZE_BIN),
     packs: fs.existsSync(path.join(PACKS_DIR, 'radio', 'fp_index.bin')),
     tts: fs.existsSync(TTS_SCRIPT),
+    police: fs.existsSync(path.join(PACKS_DIR, 'police', 'fp_index.bin')),
     root: ROOT,
   }));
   ipcMain.handle('recognition:start', (_e, cfg) => {
@@ -208,6 +247,43 @@ app.whenReady().then(() => {
     overlayWindow.webContents.send('overlay:config', overlayCfg);
     return { ok: true };
   });
+  ipcMain.handle('police:import', async () => {
+    const picked = dialog.showOpenDialogSync({
+      title: '选择警用包（police_pack.zip 或已解压的 police 目录）',
+      properties: ['openFile', 'openDirectory'],
+    });
+    if (!picked || !picked.length) return { ok: false, cancelled: true };
+    const src = picked[0];
+    const dest = path.join(PACKS_DIR, 'police');
+    try {
+      fs.mkdirSync(dest, { recursive: true });
+      if (fs.statSync(src).isDirectory()) {
+        copyDir(src, dest);
+      } else {
+        const { execFileSync } = require('child_process');
+        const target = path.join(PACKS_DIR, '_police_tmp');
+        fs.mkdirSync(target, { recursive: true });
+        execFileSync('bsdtar', ['-xf', src, '-C', target], { stdio: 'inherit' });
+        // 找到包含 fp_index.bin 的目录并搬运
+        const finder = spawn('find', [target, '-name', 'fp_index.bin', '-maxdepth', '3']);
+        let out = '';
+        finder.stdout.on('data', (d) => (out += d.toString()));
+        await new Promise((r) => finder.on('close', r));
+        const fp = out.split('\n').filter(Boolean)[0];
+        if (!fp) throw new Error('压缩包里没找到 fp_index.bin');
+        copyDir(path.dirname(fp), dest);
+      }
+      const ok = fs.existsSync(path.join(dest, 'fp_index.bin'));
+      return ok ? { ok: true, path: dest } : { ok: false, error: '导入后缺少 fp_index.bin' };
+    } catch (err) {
+      return { ok: false, error: String(err.message || err) };
+    }
+  });
+  ipcMain.handle('police:status', () => ({
+    installed: fs.existsSync(path.join(PACKS_DIR, 'police', 'fp_index.bin')),
+    path: path.join(PACKS_DIR, 'police'),
+  }));
+
   ipcMain.handle('overlay:position', (_e, patch) => {
     const cfg = loadConfig();
     cfg.overlay = { ...cfg.overlay, ...(patch || {}) };

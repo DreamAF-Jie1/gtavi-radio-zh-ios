@@ -16,7 +16,10 @@
   "build": {
     "appId": "io.github.nightdark.ps5subtitle",
     "productName": "PS5Subtitle",
-    "files": ["**/*", "!node_modules/**"],
+    "files": ["**/*", "!node_modules/**", "!resources/**"],
+    "extraResources": [
+      { "from": "resources", "to": "resources" }
+    ],
     "linux": {
       "target": ["AppImage"],
       "category": "Utility"

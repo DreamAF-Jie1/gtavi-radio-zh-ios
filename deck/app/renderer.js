@@ -160,4 +160,21 @@ $('save').addEventListener('click', async () => {
   $('current').textContent = '设置已保存';
 });
 
-boot();
+async function refreshPolice() {
+  const st = await window.api.policeStatus();
+  $('policeStatus').textContent = st.installed ? `已安装：${st.path}` : '未安装';
+}
+
+$('policeImport').addEventListener('click', async () => {
+  $('policeStatus').textContent = '导入中…（大文件需要几分钟）';
+  const res = await window.api.policeImport();
+  if (res.cancelled) { await refreshPolice(); return; }
+  $('policeStatus').textContent = res.ok ? `导入成功：${res.path}` : `导入失败：${res.error}`;
+  await refreshPolice();
+});
+
+window.api.onInstallProgress((p) => {
+  $('env').innerHTML = `<span class="hint">首次启动：正在准备 ${p.label}（${p.status}）…</span>`;
+});
+
+boot().then(refreshPolice);

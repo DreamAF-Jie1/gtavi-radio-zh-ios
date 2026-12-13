@@ -15,6 +15,10 @@ typedef void (*gs_video_cb_t)(const uint8_t *data, size_t size,
 
 void gs_chiaki_set_video_cb(gs_video_cb_t cb, void *user);
 
+/// 解码后的 PCM（单声道 float，48k），供 App 播放
+typedef void (*gs_pcm_cb_t)(const float *pcm, size_t frames, int sample_rate, void *user);
+void gs_chiaki_set_pcm_cb(gs_pcm_cb_t cb, void *user);
+
 /// 连接时是否启用视频（0 = 仅音频，1 = 音频+视频）
 void gs_chiaki_set_video_enabled(int enabled);
 

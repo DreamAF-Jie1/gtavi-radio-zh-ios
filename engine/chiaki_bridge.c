@@ -100,10 +100,7 @@ static void gs_audio_frame_cb(uint8_t *buf, size_t buf_size, void *user)
     gs_decoded_frames++;
     gs_decoded_samples += samples;
 
-    if (!gs_engine) {
-        return;
-    }
-    /* 立体声下混为单声道，引擎按 1 声道准备 */
+    /* 下混为单声道（1.0 = 满幅） */
     int n = samples;
     if (n > (int)(sizeof(gs_mono) / sizeof(gs_mono[0]))) {
         n = (int)(sizeof(gs_mono) / sizeof(gs_mono[0]));
@@ -117,7 +114,14 @@ static void gs_audio_frame_cb(uint8_t *buf, size_t buf_size, void *user)
             gs_mono[i] = gs_pcm[i] / 32768.0f;
         }
     }
-    gs_session_push_interleaved_float(gs_engine, gs_mono, (size_t)n);
+
+    /* 1) 播放给扬声器/耳机  2) 喂给识别引擎 */
+    if (gs_pcm_cb) {
+        gs_pcm_cb(gs_mono, (size_t)n, gs_audio_rate > 0 ? gs_audio_rate : 48000, gs_pcm_cb_user);
+    }
+    if (gs_engine) {
+        gs_session_push_interleaved_float(gs_engine, gs_mono, (size_t)n);
+    }
 }
 
 static const char *gs_quit_hint(ChiakiQuitReason reason)
@@ -222,6 +226,15 @@ static int hex_to_bytes(const char *hex, uint8_t *out, size_t out_len)
 static int gs_video_enabled = 0;
 static gs_video_cb_t gs_video_cb = NULL;
 static void *gs_video_cb_user = NULL;
+
+static gs_pcm_cb_t gs_pcm_cb = NULL;
+static void *gs_pcm_cb_user = NULL;
+
+void gs_chiaki_set_pcm_cb(gs_pcm_cb_t cb, void *user)
+{
+    gs_pcm_cb = cb;
+    gs_pcm_cb_user = user;
+}
 
 static bool gs_video_sample_fn(uint8_t *buf, size_t buf_size, int32_t frames_lost,
                                bool frame_recovered, void *user)

@@ -1011,6 +1011,7 @@ final class AppModel: ObservableObject {
     /// 停止串流：断开会话并恢复麦克风
     func stopStreaming() {
         GamepadInput.shared.stop()
+        ChiakiAudioOutput.shared.stop()
         StreamingVideoState.shared.reset()
         keeper.stop()
         streamRetries = 0
@@ -1142,7 +1143,12 @@ final class AppModel: ObservableObject {
         guard settings.streamVideo else { return }
         if !videoCallbackInstalled {
             ChiakiStreamingClient.setVideoCallback(gsVideoTrampolineSwift, user: nil)
+            ChiakiStreamingClient.setPcmCallback(gsPcmTrampolineSwift)
             videoCallbackInstalled = true
+        }
+        if settings.playStreamAudio {
+            ChiakiAudioOutput.shared.enabled = true
+            ChiakiAudioOutput.shared.start()
         }
         GamepadInput.shared.start()
         DispatchQueue.main.async { StreamingVideoState.shared.active = true }

@@ -175,4 +175,8 @@ final class ChiakiStreamingClient: StreamingAudioSource {
     static func setVideoCallback(_ cb: gs_video_cb_t?, user: UnsafeMutableRawPointer?) {
         gs_chiaki_set_video_cb(cb, user)
     }
+
+    static func setPcmCallback(_ cb: gs_pcm_cb_t?) {
+        gs_chiaki_set_pcm_cb(cb, nil)
+    }
 }

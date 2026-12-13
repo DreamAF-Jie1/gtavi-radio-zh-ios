@@ -1,4 +1,6 @@
 
+#include "chiaki_bridge.h"
+#include "chiaki_video.h"
 #include <TargetConditionals.h>
 #include <stdio.h>
 #include <string.h>

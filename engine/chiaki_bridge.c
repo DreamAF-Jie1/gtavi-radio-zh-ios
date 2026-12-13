@@ -265,7 +265,7 @@ void gs_chiaki_send_controller(uint32_t buttons,
 static void gs_apply_video_flags(ChiakiConnectInfo *info)
 {
     if (gs_video_enabled) {
-        info->audio_video_disabled = 0;
+        info->audio_video_disabled = CHIAKI_NONE_DISABLED;   // takion.h: 0 = 音视频都不禁用
         info->video_profile_auto_downgrade = true;
         chiaki_connect_video_profile_preset(&info->video_profile,
                                             CHIAKI_VIDEO_RESOLUTION_PRESET_1080p,

@@ -37,6 +37,14 @@ final class ChiakiVideoDecoder {
         }
         guard let fd = formatDescription else { return }
 
+        // chiaki 会单独回调一次 SPS/PPS（profile.header），那种包不含 VCL NAL，不能送显示层
+        let hasSlice = nalus.contains { nalu in
+            guard let h = nalu.first else { return false }
+            let type = h & 0x1F
+            return type == 1 || type == 5
+        }
+        guard hasSlice else { return }
+
         // Annex-B → AVCC（4 字节长度前缀）
         var avcc = Data(capacity: data.count + nalus.count * 4)
         for nalu in nalus {

@@ -33,6 +33,16 @@ let overlayWindow = null;
 let recognizeProc = null;
 let ttsProc = null;
 
+function runCmd(cmd, args) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(cmd, args);
+    let err = '';
+    p.stderr.on('data', (d) => (err += d.toString()));
+    p.on('error', reject);
+    p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(err || `${cmd} exited ${code}`))));
+  });
+}
+
 function bundled(name) {
   return path.join(process.resourcesPath, 'resources', name);
 }
@@ -69,6 +79,7 @@ async function ensureBundledResources(win) {
     }
     win?.webContents.send('install:progress', { label: job.label, status: 'done' });
   }
+  win?.webContents.send('env:ready');
 }
 
 function loadConfig() {
@@ -258,38 +269,50 @@ app.whenReady().then(() => {
     overlayWindow.webContents.send('overlay:config', overlayCfg);
     return { ok: true };
   });
-  ipcMain.handle('police:import', async () => {
+  ipcMain.handle('police:import', async (event, mode) => {
+    const wantDir = mode === 'dir';
     const picked = dialog.showOpenDialogSync({
-      title: '选择警用包（police_pack.zip 或已解压的 police 目录）',
-      properties: ['openFile', 'openDirectory'],
+      title: wantDir ? '选择已解压的 police 目录' : '选择 police_pack.zip',
+      properties: [wantDir ? 'openDirectory' : 'openFile'],
     });
     if (!picked || !picked.length) return { ok: false, cancelled: true };
     const src = picked[0];
     const dest = path.join(PACKS_DIR, 'police');
+    const send = (msg) => mainWindow?.webContents.send('install:progress', { label: '警用包', status: msg });
     try {
       fs.mkdirSync(dest, { recursive: true });
-      if (fs.statSync(src).isDirectory()) {
-        copyDir(src, dest);
+      if (wantDir) {
+        send('copying');
+        await runCmd('cp', ['-rf', `${src}/.`, dest]);
       } else {
-        const { execFileSync } = require('child_process');
-        const target = path.join(PACKS_DIR, '_police_tmp');
-        fs.mkdirSync(target, { recursive: true });
-        execFileSync('bsdtar', ['-xf', src, '-C', target], { stdio: 'inherit' });
-        // 找到包含 fp_index.bin 的目录并搬运
-        const finder = spawn('find', [target, '-name', 'fp_index.bin', '-maxdepth', '3']);
-        let out = '';
-        finder.stdout.on('data', (d) => (out += d.toString()));
-        await new Promise((r) => finder.on('close', r));
-        const fp = out.split('\n').filter(Boolean)[0];
-        if (!fp) throw new Error('压缩包里没找到 fp_index.bin');
-        copyDir(path.dirname(fp), dest);
+        send('extracting');
+        const tmp = path.join(PACKS_DIR, '_police_tmp');
+        fs.rmSync(tmp, { recursive: true, force: true });
+        fs.mkdirSync(tmp, { recursive: true });
+        await runCmd('bsdtar', ['-xf', src, '-C', tmp]);
+        const found = [];
+        const walk = (dir, depth) => {
+          if (depth > 4) return;
+          for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p, depth + 1);
+            else if (e.name === 'fp_index.bin') found.push(dir);
+          }
+        };
+        walk(tmp, 0);
+        if (!found.length) throw new Error('压缩包里没找到 fp_index.bin');
+        send('copying');
+        await runCmd('cp', ['-rf', `${found[0]}/.`, dest]);
+        fs.rmSync(tmp, { recursive: true, force: true });
       }
+      send('done');
       const ok = fs.existsSync(path.join(dest, 'fp_index.bin'));
       return ok ? { ok: true, path: dest } : { ok: false, error: '导入后缺少 fp_index.bin' };
     } catch (err) {
       return { ok: false, error: String(err.message || err) };
     }
   });
+
   ipcMain.handle('police:status', () => ({
     installed: fs.existsSync(path.join(PACKS_DIR, 'police', 'fp_index.bin')),
     path: path.join(PACKS_DIR, 'police'),

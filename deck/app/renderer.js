@@ -133,14 +133,7 @@ async function boot() {
   applyToUi(cfg);
   await refreshSources();
 
-  const env = await window.api.detectRunnable();
-  const missing = [];
-  if (!env.recognize) missing.push(`识别程序（${env.root}/recognize）`);
-  if (!env.packs) missing.push(`字幕包（${env.root}/packs）`);
-  if (!env.tts) missing.push(`TTS（${env.root}/tts）`);
-  $('env').innerHTML = missing.length
-    ? `<span class="warn">缺少：${missing.join('、')}</span>`
-    : '环境就绪';
+  await refreshEnv();
 }
 
 window.api.onSubtitle((ev) => {
@@ -228,16 +221,40 @@ async function refreshPolice() {
   $('policeStatus').textContent = st.installed ? `已安装：${st.path}` : '未安装';
 }
 
-$('policeImport').addEventListener('click', async () => {
-  $('policeStatus').textContent = '导入中…（大文件需要几分钟）';
-  const res = await window.api.policeImport();
+async function importPolice(mode) {
+  $('policeStatus').textContent = '导入中…（大文件需要几分钟，请勿关闭）';
+  $('policeImportZip').disabled = true;
+  $('policeImportDir').disabled = true;
+  const res = await window.api.policeImport(mode);
+  $('policeImportZip').disabled = false;
+  $('policeImportDir').disabled = false;
   if (res.cancelled) { await refreshPolice(); return; }
   $('policeStatus').textContent = res.ok ? `导入成功：${res.path}` : `导入失败：${res.error}`;
   await refreshPolice();
-});
+}
+
+$('policeImportZip').addEventListener('click', () => importPolice('zip'));
+$('policeImportDir').addEventListener('click', () => importPolice('dir'));
 
 window.api.onInstallProgress((p) => {
-  $('env').innerHTML = `<span class="hint">首次启动：正在准备 ${p.label}（${p.status}）…</span>`;
+  const tip = p.status === 'done' ? '完成' : '处理中';
+  $('env').innerHTML = `<span class="hint">正在准备 ${p.label}：${tip}…</span>`;
+});
+
+async function refreshEnv() {
+  const env = await window.api.detectRunnable();
+  const missing = [];
+  if (!env.recognize) missing.push('识别程序');
+  if (!env.packs) missing.push('字幕包');
+  if (!env.tts) missing.push('语音包');
+  $('env').innerHTML = missing.length
+    ? `<span class="warn">缺少：${missing.join('、')}（${env.root}）</span>`
+    : '环境就绪';
+}
+
+window.api.onEnvReady(async () => {
+  await refreshEnv();
+  await refreshPolice();
 });
 
 boot().then(refreshPolice);

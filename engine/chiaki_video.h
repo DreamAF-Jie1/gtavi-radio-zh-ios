@@ -22,6 +22,9 @@ void gs_chiaki_set_pcm_cb(gs_pcm_cb_t cb, void *user);
 /// 连接时是否启用视频（0 = 仅音频，1 = 音频+视频）
 void gs_chiaki_set_video_enabled(int enabled);
 
+/// 视频码率（kbps，0 = 用预设默认）
+void gs_chiaki_set_bitrate(int kbps);
+
 /// 发送手柄状态（x/y 取 -32768..32767）
 void gs_chiaki_send_controller(uint32_t buttons,
                                int16_t left_x, int16_t left_y,

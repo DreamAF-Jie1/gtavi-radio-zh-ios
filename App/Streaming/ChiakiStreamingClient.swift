@@ -179,4 +179,8 @@ final class ChiakiStreamingClient: StreamingAudioSource {
     static func setPcmCallback(_ cb: gs_pcm_cb_t?) {
         gs_chiaki_set_pcm_cb(cb, nil)
     }
+
+    static func setBitrate(kbps: Int) {
+        gs_chiaki_set_bitrate(Int32(kbps))
+    }
 }

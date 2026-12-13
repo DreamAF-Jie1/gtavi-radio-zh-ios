@@ -486,6 +486,10 @@ struct SettingsView: View {
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 Text("串流字幕布局（按设备分别保存）").font(.caption).foregroundStyle(.secondary)
+                sliderRow("串流码率（Mbps）", value: Binding(
+                    get: { model.settings.streamBitrateMbps },
+                    set: { model.settings.streamBitrateMbps = $0; model.applySettings() }
+                ), range: 5...60)
                 sliderRow("iPad 字号缩放", value: Binding(
                     get: { model.settings.padStreamScale },
                     set: { model.settings.padStreamScale = $0; model.applySettings() }

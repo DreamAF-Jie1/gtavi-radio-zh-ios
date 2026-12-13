@@ -64,6 +64,8 @@ struct Settings: Codable, Equatable {
     var showStreamStats = true
     /// 串流时播放游戏声音
     var playStreamAudio = true
+    /// 串流视频码率（Mbps）
+    var streamBitrateMbps: Double = 15
     /// 串流字幕布局（两套）
     var padStreamScale: Double = 0.85
     var padStreamY: Double = 0.86
@@ -144,7 +146,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, playStreamAudio, padStreamScale, padStreamY, phoneStreamScale, phoneStreamY, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, playStreamAudio, streamBitrateMbps, padStreamScale, padStreamY, phoneStreamScale, phoneStreamY, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
@@ -172,6 +174,7 @@ struct Settings: Codable, Equatable {
         streamVideo = try container.decodeIfPresent(Bool.self, forKey: .streamVideo) ?? defaults.streamVideo
         showStreamStats = try container.decodeIfPresent(Bool.self, forKey: .showStreamStats) ?? defaults.showStreamStats
         playStreamAudio = try container.decodeIfPresent(Bool.self, forKey: .playStreamAudio) ?? defaults.playStreamAudio
+        streamBitrateMbps = try container.decodeIfPresent(Double.self, forKey: .streamBitrateMbps) ?? defaults.streamBitrateMbps
         padStreamScale = try container.decodeIfPresent(Double.self, forKey: .padStreamScale) ?? defaults.padStreamScale
         padStreamY = try container.decodeIfPresent(Double.self, forKey: .padStreamY) ?? defaults.padStreamY
         phoneStreamScale = try container.decodeIfPresent(Double.self, forKey: .phoneStreamScale) ?? defaults.phoneStreamScale

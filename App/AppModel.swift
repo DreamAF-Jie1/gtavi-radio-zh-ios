@@ -1157,6 +1157,7 @@ final class AppModel: ObservableObject {
     /// 视频回调（C 函数指针，必须是全局函数）
     private func installVideoPipelineIfNeeded() {
         ChiakiStreamingClient.setVideoEnabled(settings.streamVideo)
+        ChiakiStreamingClient.setBitrate(kbps: Int(settings.streamBitrateMbps * 1000))
         guard settings.streamVideo else { return }
         if !videoCallbackInstalled {
             ChiakiStreamingClient.setVideoCallback(gsVideoTrampolineSwift, user: nil)

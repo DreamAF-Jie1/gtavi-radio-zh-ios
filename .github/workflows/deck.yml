@@ -29,6 +29,9 @@ jobs:
       - name: Fetch engine sources
         run: bash scripts/fetch_engine.sh
 
+      - name: Lint helper script
+        run: bash -n deck/install-and-run.sh && echo "syntax ok"
+
       - name: Build recognize
         run: |
           cmake -S deck -B deck/build -G Ninja -DCMAKE_BUILD_TYPE=Release

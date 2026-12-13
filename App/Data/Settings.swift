@@ -58,6 +58,8 @@ struct Settings: Codable, Equatable {
     /// 警用播报保留秒数（最后一条过期后淡出）
     var policeRetentionSec: Double = 15
     /// 警用语音播报
+    /// 串流时同时拉视频（完整远控）
+    var streamVideo = false
     var hudBarEnabled = true
     var policeSpeech = false
     var speechRadio = false
@@ -126,7 +128,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
@@ -151,6 +153,7 @@ struct Settings: Codable, Equatable {
         speechRadio = try container.decodeIfPresent(Bool.self, forKey: .speechRadio) ?? defaults.speechRadio
         speechNpc = try container.decodeIfPresent(Bool.self, forKey: .speechNpc) ?? defaults.speechNpc
         hudBarEnabled = try container.decodeIfPresent(Bool.self, forKey: .hudBarEnabled) ?? defaults.hudBarEnabled
+        streamVideo = try container.decodeIfPresent(Bool.self, forKey: .streamVideo) ?? defaults.streamVideo
         micGain = try container.decodeIfPresent(Double.self, forKey: .micGain) ?? defaults.micGain
         silenceDb = try container.decodeIfPresent(Double.self, forKey: .silenceDb) ?? defaults.silenceDb
         sensitivity = try container.decodeIfPresent(Int.self, forKey: .sensitivity) ?? defaults.sensitivity

@@ -1,0 +1,31 @@
+// chiaki_video.h — 视频/手柄的 C 桥接（iOS）
+#ifndef GS_CHIAKI_VIDEO_H
+#define GS_CHIAKI_VIDEO_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/// 编码帧回调：data 为 Annex-B 码流（IDR 帧含 SPS/PPS）
+typedef void (*gs_video_cb_t)(const uint8_t *data, size_t size,
+                              int32_t frames_lost, int recovered, void *user);
+
+void gs_chiaki_set_video_cb(gs_video_cb_t cb, void *user);
+
+/// 连接时是否启用视频（0 = 仅音频，1 = 音频+视频）
+void gs_chiaki_set_video_enabled(int enabled);
+
+/// 发送手柄状态（x/y 取 -32768..32767）
+void gs_chiaki_send_controller(uint32_t buttons,
+                               int16_t left_x, int16_t left_y,
+                               int16_t right_x, int16_t right_y,
+                               uint8_t l2, uint8_t r2);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

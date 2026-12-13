@@ -465,6 +465,16 @@ struct SettingsView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(model.savedHostAddress.isEmpty && model.discoveredHosts.isEmpty && !model.streamingActive)
                 }
+                Toggle("完整串流（视频+手柄）", isOn: Binding(
+                    get: { model.settings.streamVideo },
+                    set: { model.settings.streamVideo = $0; model.applySettings() }
+                ))
+                Text(model.settings.streamVideo
+                     ? "拉取 1080p60 画面并接收手柄输入；字幕叠加在画面上"
+                     : "仅音频模式：省电、延迟最低，只用于字幕识别")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+
                 TextField("PSN Account-ID（base64）或在线 ID", text: Binding(
                     get: { model.savedPsnId },
                     set: { model.savedPsnId = $0; UserDefaults.standard.set($0, forKey: "gs.psnId") }))

@@ -213,6 +213,7 @@ final class AppModel: ObservableObject {
     private var streamRetries = 0
     private var lastStreamFrames: Int32 = 0
     private var streamConnected = false
+    private var videoCallbackInstalled = false
     private var lastKnownStreamFrames: Int32 = 0
     private var streamStallChecks = 0
     private var streamConnectAt: TimeInterval = 0
@@ -979,6 +980,7 @@ final class AppModel: ObservableObject {
     func startStreaming(address: String, ps5: Bool, registKey: String,
                         onEvent: @escaping (String) -> Void) {
         stopCaptureForStreaming()
+        installVideoPipelineIfNeeded()
         applyStreamProfile()
         savedHostAddress = address
         UserDefaults.standard.set(address, forKey: "gs.hostAddr")
@@ -1008,6 +1010,8 @@ final class AppModel: ObservableObject {
     }
     /// 停止串流：断开会话并恢复麦克风
     func stopStreaming() {
+        GamepadInput.shared.stop()
+        StreamingVideoState.shared.reset()
         keeper.stop()
         streamRetries = 0
         streamConnected = false
@@ -1130,6 +1134,18 @@ final class AppModel: ObservableObject {
         streamingActive = true
         lastStreamFrames = 0
         startStreamWatchdog()
+    }
+
+    /// 视频回调（C 函数指针，必须是全局函数）
+    private func installVideoPipelineIfNeeded() {
+        ChiakiStreamingClient.setVideoEnabled(settings.streamVideo)
+        guard settings.streamVideo else { return }
+        if !videoCallbackInstalled {
+            ChiakiStreamingClient.setVideoCallback(gsVideoTrampolineSwift, user: nil)
+            videoCallbackInstalled = true
+        }
+        GamepadInput.shared.start()
+        DispatchQueue.main.async { StreamingVideoState.shared.active = true }
     }
 
     private func resumeCaptureAfterStreaming() {

@@ -165,4 +165,14 @@ final class ChiakiStreamingClient: StreamingAudioSource {
 
     func start() { phase = .unavailable }
     func stop() { phase = .unavailable }
+
+    /// 是否启用视频（0=仅音频）
+    static func setVideoEnabled(_ enabled: Bool) {
+        gs_chiaki_set_video_enabled(enabled ? 1 : 0)
+    }
+
+    /// 视频帧回调（Annex-B 码流）
+    static func setVideoCallback(_ cb: gs_video_cb_t?, user: UnsafeMutableRawPointer?) {
+        gs_chiaki_set_video_cb(cb, user)
+    }
 }

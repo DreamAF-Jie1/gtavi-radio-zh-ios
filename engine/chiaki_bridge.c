@@ -1,4 +1,62 @@
 #include "chiaki_bridge.h"
+#include "chiaki_video.h"
+
+/* 视频开关：0 = 仅音频（默认，省电），1 = 音频+视频 */
+static int gs_video_enabled = 0;
+static gs_video_cb_t gs_video_cb = NULL;
+static void *gs_video_cb_user = NULL;
+
+static bool gs_video_sample_fn(uint8_t *buf, size_t buf_size, int32_t frames_lost,
+                               bool frame_recovered, void *user)
+{
+    (void)user;
+    if (gs_video_cb && buf && buf_size) {
+        gs_video_cb(buf, buf_size, frames_lost, frame_recovered ? 1 : 0, gs_video_cb_user);
+    }
+    return true;
+}
+
+void gs_chiaki_set_video_cb(gs_video_cb_t cb, void *user)
+{
+    gs_video_cb = cb;
+    gs_video_cb_user = user;
+}
+
+void gs_chiaki_set_video_enabled(int enabled)
+{
+    gs_video_enabled = enabled ? 1 : 0;
+}
+
+void gs_chiaki_send_controller(uint32_t buttons,
+                               int16_t left_x, int16_t left_y,
+                               int16_t right_x, int16_t right_y,
+                               uint8_t l2, uint8_t r2)
+{
+    if (!gs_session_live) return;
+    ChiakiControllerState state;
+    chiaki_controller_state_set_idle(&state);
+    state.buttons = buttons;
+    state.left_x = left_x;
+    state.left_y = left_y;
+    state.right_x = right_x;
+    state.right_y = right_y;
+    state.l2_state = l2;
+    state.r2_state = r2;
+    chiaki_session_set_controller_state(&gs_session, &state);
+}
+
+static void gs_apply_video_flags(ChiakiConnectInfo *info)
+{
+    if (gs_video_enabled) {
+        info->audio_video_disabled = 0;
+        info->video_profile_auto_downgrade = true;
+        chiaki_connect_video_profile_preset(&info->video_profile,
+                                            CHIAKI_VIDEO_RESOLUTION_PRESET_1080p,
+                                            CHIAKI_VIDEO_FPS_PRESET_60);
+    } else {
+        info->audio_video_disabled = CHIAKI_VIDEO_DISABLED;
+    }
+}
 
 #include <TargetConditionals.h>
 #include <stdio.h>
@@ -311,7 +369,7 @@ int gs_chiaki_connect(const char *host, const char *regist_key_hex,
     info.host = host;
     info.video_profile_auto_downgrade = true;
     /* 音频-only：告诉主机不要发视频流，省带宽、降 CPU、音频更稳 */
-    info.audio_video_disabled = CHIAKI_VIDEO_DISABLED;
+    gs_apply_video_flags(&info);
     info.enable_dualsense = false;
     info.auto_regist = false;
 
@@ -347,6 +405,9 @@ int gs_chiaki_connect(const char *host, const char *regist_key_hex,
     gs_audio_bits = 0;
     gs_audio_last = 0;
     chiaki_session_set_audio_sink(&gs_session, &sink);
+
+    gs_session.video_sample_cb = gs_video_sample_fn;
+    gs_session.video_sample_cb_user = NULL;
 
     err = chiaki_session_start(&gs_session);
     if (err != CHIAKI_ERR_SUCCESS) {

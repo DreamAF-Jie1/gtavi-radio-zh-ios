@@ -1,0 +1,54 @@
+name: Deck App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deck/app/**"
+      - ".github/workflows/deck-app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    name: Build Electron AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libarchive-tools rpm
+
+      - name: npm install
+        working-directory: deck/app
+        run: npm install --no-audit --no-fund
+
+      - name: Build AppImage
+        working-directory: deck/app
+        env:
+          ELECTRON_BUILDER_CACHE: /tmp/eb-cache
+        run: npx electron-builder --linux AppImage --publish never
+
+      - name: Collect artifact
+        run: |
+          mkdir -p dist
+          cp deck/app/dist/*.AppImage dist/PS5Subtitle.AppImage
+          ls -lh dist/
+
+      - name: Publish app release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: deck-app-v1
+          name: Deck App v1 (PS5Subtitle.AppImage)
+          prerelease: true
+          files: dist/PS5Subtitle.AppImage

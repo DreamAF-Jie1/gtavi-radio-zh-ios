@@ -1,0 +1,19 @@
+'use strict';
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  getConfig: () => ipcRenderer.invoke('config:get'),
+  setConfig: (cfg) => ipcRenderer.invoke('config:set', cfg),
+  listSources: () => ipcRenderer.invoke('sources:list'),
+  detectRunnable: () => ipcRenderer.invoke('detect:runnable'),
+  start: (cfg) => ipcRenderer.invoke('recognition:start', cfg),
+  stop: () => ipcRenderer.invoke('recognition:stop'),
+  updateOverlay: (cfg) => ipcRenderer.invoke('overlay:update', cfg),
+  toggleOverlay: (visible) => ipcRenderer.invoke('overlay:toggle', visible),
+  setOverlayPosition: (patch) => ipcRenderer.invoke('overlay:position', patch),
+  onSubtitle: (cb) => ipcRenderer.on('subtitle', (_e, ev) => cb(ev)),
+  onLog: (cb) => ipcRenderer.on('log', (_e, text) => cb(text)),
+  onState: (cb) => ipcRenderer.on('state', (_e, st) => cb(st)),
+  onOverlayConfig: (cb) => ipcRenderer.on('overlay:config', (_e, cfg) => cb(cfg)),
+});

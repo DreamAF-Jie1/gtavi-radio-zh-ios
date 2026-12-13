@@ -230,7 +230,6 @@ static int hex_to_bytes(const char *hex, uint8_t *out, size_t out_len)
 static int gs_video_enabled = 0;
 static int gs_bitrate_kbps = 0;
 
-void gs_chiaki_set_bitrate(int kbps) { gs_bitrate_kbps = kbps; }
 static gs_video_cb_t gs_video_cb = NULL;
 static void *gs_video_cb_user = NULL;
 
@@ -301,6 +300,7 @@ uint64_t gs_chiaki_get_rtt_us(void)
     return gs_session_live ? gs_session.rtt_us : 0;
 }
 
+void gs_chiaki_set_bitrate(int kbps) { gs_bitrate_kbps = kbps; }
 int gs_chiaki_linked(void)
 {
     const void *fns[] = {

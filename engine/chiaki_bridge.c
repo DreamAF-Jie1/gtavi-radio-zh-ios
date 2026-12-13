@@ -7,6 +7,10 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <stdbool.h>
+
+/* 前置声明：PCM 播放回调（音频帧回调里用到） */
+static gs_pcm_cb_t gs_pcm_cb;
+static void *gs_pcm_cb_user;
 #include <unistd.h>
 
 #if !TARGET_OS_SIMULATOR
@@ -226,9 +230,6 @@ static int hex_to_bytes(const char *hex, uint8_t *out, size_t out_len)
 static int gs_video_enabled = 0;
 static gs_video_cb_t gs_video_cb = NULL;
 static void *gs_video_cb_user = NULL;
-
-static gs_pcm_cb_t gs_pcm_cb = NULL;
-static void *gs_pcm_cb_user = NULL;
 
 void gs_chiaki_set_pcm_cb(gs_pcm_cb_t cb, void *user)
 {

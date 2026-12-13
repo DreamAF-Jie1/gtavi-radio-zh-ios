@@ -282,8 +282,16 @@ struct GiantSubtitleView: View {
                 .opacity(model.chromeVisible ? 1 : 0)
                 .animation(.easeInOut(duration: 0.35), value: model.chromeVisible)
 
-                if !model.hudLine1.isEmpty {
-                    Text(model.hudLine1)
+                if !model.settings.hudBarEnabled {
+                    if !model.hudLine1.isEmpty {
+                        Text(model.hudLine1)
+                            .font(.system(size: barSize * 1.05, weight: .semibold))
+                            .foregroundStyle(amber)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                } else if !model.hudCore.isEmpty {
+                    Text(model.hudCore)
                         .font(.system(size: barSize * 1.05, weight: .semibold))
                         .foregroundStyle(amber)
                         .lineLimit(1)
@@ -317,7 +325,8 @@ struct GiantSubtitleView: View {
                     .foregroundStyle(.white.opacity(0.32))
             }
 
-            if !model.hudLine2.isEmpty {
+
+            if !model.settings.hudBarEnabled, !model.hudLine2.isEmpty {
                 Text(model.hudLine2)
                     .font(.system(size: barSize * 0.86, weight: .regular))
                     .foregroundStyle(.white.opacity(0.66))
@@ -437,16 +446,12 @@ struct GiantSubtitleView: View {
                     speed: 42)
             .frame(height: isPhoneIdiom ? 22 : barSize * 1.4)
             .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(.white.opacity(0.06))
-            )
+            .padding(.vertical, 4)
     }
 
     /// 把警情行拼成一条
     private var hudMarqueeText: String {
-        let rows = cardRowsSorted.map { row in
+        let rows = model.hudRestRows.map { row in
             row.value.isEmpty ? row.key : "\(row.key) \(row.value)"
         }
         return rows.joined(separator: "    ●    ")

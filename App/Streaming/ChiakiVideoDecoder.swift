@@ -32,8 +32,12 @@ final class ChiakiVideoDecoder {
             else if type == 8 { pps = nalu }
         }
 
-        if formatDescription == nil, let s = sps, let p = pps {
-            formatDescription = Self.makeFormat(sps: s, pps: p)
+        if let s = sps, let p = pps {
+            let newFormat = Self.makeFormat(sps: s, pps: p)
+            if let newFormat, formatDescription == nil {
+                formatDescription = newFormat
+                layer.flush()
+            }
         }
         guard let fd = formatDescription else { return }
 
@@ -74,9 +78,10 @@ final class ChiakiVideoDecoder {
         }
 
         var sampleBuffer: CMSampleBuffer?
+        // 无 PTS 可用：用主机时钟 + DisplayImmediately，避免等待排程
         var timing = CMSampleTimingInfo(
             duration: CMTime(value: 1, timescale: fps),
-            presentationTimeStamp: CMTime(value: frameIndex, timescale: fps),
+            presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()),
             decodeTimeStamp: .invalid
         )
         var size = avcc.count
@@ -92,6 +97,13 @@ final class ChiakiVideoDecoder {
             sampleBufferOut: &sampleBuffer
         )
         guard created == noErr, let sb = sampleBuffer else { return }
+        if let attachments = CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: true),
+           CFArrayGetCount(attachments) > 0 {
+            let dict = unsafeBitCast(CFArrayGetValueAtIndex(attachments, 0), to: CFMutableDictionary.self)
+            CFDictionarySetValue(dict,
+                                 Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(),
+                                 Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
+        }
 
         frameIndex += 1
         frameCount += 1

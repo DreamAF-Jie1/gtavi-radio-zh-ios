@@ -429,6 +429,29 @@ struct GiantSubtitleView: View {
 
     // MARK: - 警用列表
 
+    /// 底部警情滚动条（自动向左滚动）
+    private var hudMarquee: some View {
+        MarqueeText(text: hudMarqueeText,
+                    font: .system(size: isPhoneIdiom ? 15 : barSize * 0.92, weight: .medium),
+                    color: amber,
+                    speed: 42)
+            .frame(height: isPhoneIdiom ? 22 : barSize * 1.4)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(.white.opacity(0.06))
+            )
+    }
+
+    /// 把警情行拼成一条
+    private var hudMarqueeText: String {
+        let rows = cardRowsSorted.map { row in
+            row.value.isEmpty ? row.key : "\(row.key) \(row.value)"
+        }
+        return rows.joined(separator: "    ●    ")
+    }
+
     private var policeList: some View {
         VStack(alignment: .leading, spacing: policeSize * 0.42) {
             ForEach(Array(model.policeLines.enumerated()), id: \.element.id) { index, line in

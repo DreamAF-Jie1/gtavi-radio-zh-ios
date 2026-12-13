@@ -579,6 +579,13 @@ void gs_chiaki_audio_stats(int *frames, int *channels, int *rate, int *bits, int
 #else  // 模拟器：静态库只有 arm64 真机切片
 
 int gs_chiaki_linked(void) { return 0; }
+void gs_chiaki_set_video_cb(gs_video_cb_t cb, void *user) { (void)cb; (void)user; }
+void gs_chiaki_set_video_enabled(int enabled) { (void)enabled; }
+void gs_chiaki_send_controller(uint32_t buttons, int16_t lx, int16_t ly,
+                               int16_t rx, int16_t ry, uint8_t l2, uint8_t r2)
+{
+    (void)buttons; (void)lx; (void)ly; (void)rx; (void)ry; (void)l2; (void)r2;
+}
 int gs_chiaki_discover(int timeout_ms, gs_host_cb cb, void *user)
 {
     (void)timeout_ms; (void)cb; (void)user;

@@ -16,6 +16,10 @@ struct RootView: View {
         GeometryReader { geo in
             ZStack {
                 Color.black
+                if model.streamingActive, model.settings.streamVideo {
+                    StreamingVideoView()
+                        .ignoresSafeArea()
+                }
                 GiantSubtitleView(model: model, size: geo.size)
                 hud
             }

@@ -486,6 +486,10 @@ struct SettingsView: View {
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 Text("串流字幕布局（按设备分别保存）").font(.caption).foregroundStyle(.secondary)
+                Toggle("双击 Options 发送 PS 键", isOn: Binding(
+                    get: { model.settings.doubleOptionsForPS },
+                    set: { model.settings.doubleOptionsForPS = $0; model.applySettings() }
+                ))
                 sliderRow("串流码率（Mbps）", value: Binding(
                     get: { model.settings.streamBitrateMbps },
                     set: { model.settings.streamBitrateMbps = $0; model.applySettings() }

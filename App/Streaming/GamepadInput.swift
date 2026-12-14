@@ -7,6 +7,10 @@ final class GamepadInput {
     static let shared = GamepadInput()
 
     private var timer: Timer?
+    /// 双击 Options 触发 PS 键（iOS 不暴露 PS 键，只能替代）
+    private var lastOptionsPress: TimeInterval = 0
+    private var psPulseUntil: TimeInterval = 0
+    var doubleOptionsForPS = true
     private var observers: [NSObjectProtocol] = []
     private(set) var connectedName = ""
 
@@ -64,7 +68,17 @@ final class GamepadInput {
         if pad.rightShoulder.isPressed { buttons |= 1 << 9 }
         if pad.leftThumbstickButton?.isPressed == true { buttons |= 1 << 10 }
         if pad.rightThumbstickButton?.isPressed == true { buttons |= 1 << 11 }
-        if pad.buttonMenu.isPressed { buttons |= 1 << 12 }      // Options
+        if pad.buttonMenu.isPressed {
+            buttons |= 1 << 12      // Options
+            let now = ProcessInfo.processInfo.systemUptime
+            if doubleOptionsForPS, now - lastOptionsPress < 0.35 {
+                psPulseUntil = now + 0.15   // 发 150ms 的 PS 脉冲
+            }
+            lastOptionsPress = now
+        }
+        if ProcessInfo.processInfo.systemUptime < psPulseUntil {
+            buttons |= 1 << 15      // PS
+        }
         if pad.buttonOptions?.isPressed == true { buttons |= 1 << 13 } // Share
 
         func axis(_ v: Float) -> Int16 {

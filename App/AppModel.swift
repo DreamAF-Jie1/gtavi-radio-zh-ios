@@ -1168,6 +1168,7 @@ final class AppModel: ObservableObject {
             ChiakiAudioOutput.shared.enabled = true
             ChiakiAudioOutput.shared.start()
         }
+        GamepadInput.shared.doubleOptionsForPS = settings.doubleOptionsForPS
         GamepadInput.shared.start()
         DispatchQueue.main.async { StreamingVideoState.shared.active = true }
     }

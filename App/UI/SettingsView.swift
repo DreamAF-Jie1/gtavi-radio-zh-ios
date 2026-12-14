@@ -530,6 +530,10 @@ struct SettingsView: View {
                     model.streamingLog = rc == 0 ? "已发送唤醒包（约 10–20 秒启动）" : "唤醒失败 rc=\(rc)"
                 }
                 .buttonStyle(.bordered)
+                Toggle("H.265 编码（同画质省约 40% 码率）", isOn: Binding(
+                    get: { model.settings.useH265 },
+                    set: { model.settings.useH265 = $0; model.applySettings() }
+                ))
                 Toggle("显示延迟面板", isOn: Binding(
                     get: { model.settings.showStreamStats },
                     set: { model.settings.showStreamStats = $0; model.applySettings() }

@@ -1069,8 +1069,8 @@ final class AppModel: ObservableObject {
             if stats.frames == self.lastStreamFrames {
                 // 静音时主机仍会持续发帧；连续两次（约 10 秒）完全没有新帧才判为卡死
                 self.streamStallChecks += 1
-                if self.streamStallChecks >= 2 {
-                    self.streamingLog = "串流 10 秒无音频帧，已回退麦克风"
+                if self.streamStallChecks >= 12 {
+                    self.streamingLog = "串流 60 秒无音频帧，已回退麦克风"
                     self.stopStreaming()
                 }
             } else {

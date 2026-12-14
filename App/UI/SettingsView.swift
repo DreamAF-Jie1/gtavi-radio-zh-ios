@@ -523,6 +523,13 @@ struct SettingsView: View {
                     get: { model.settings.playStreamAudio },
                     set: { model.settings.playStreamAudio = $0; model.applySettings() }
                 ))
+                Button("唤醒 PS5（待机中）") {
+                    let rc = ChiakiStreamingClient.wake(host: model.savedHostAddress,
+                                                        registKey: model.savedRegistKey,
+                                                        ps5: true)
+                    model.streamingLog = rc == 0 ? "已发送唤醒包（约 10–20 秒启动）" : "唤醒失败 rc=\(rc)"
+                }
+                .buttonStyle(.bordered)
                 Toggle("显示延迟面板", isOn: Binding(
                     get: { model.settings.showStreamStats },
                     set: { model.settings.showStreamStats = $0; model.applySettings() }

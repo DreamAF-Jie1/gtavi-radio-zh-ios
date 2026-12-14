@@ -71,11 +71,13 @@ struct GiantSubtitleView: View {
             intelBar
             Spacer(minLength: 6)
 
-            if streamingZones {
-                zonesOverlay
-            } else {
-                subtitleBlock
-                    .offset(y: clampedOffset)
+            Group {
+                if streamingZones {
+                    zonesOverlay
+                } else {
+                    subtitleBlock
+                        .offset(y: clampedOffset)
+                }
             }
                 .animation(.easeOut(duration: 0.16), value: model.settings.verticalOffset)
 
@@ -512,6 +514,7 @@ struct GiantSubtitleView: View {
     private var zonesOverlay: some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
+                Group {
                 if let npc = npcText {
                     Text("本地人：").font(.system(size: mainSize * 0.52 * 0.68, weight: .semibold)).foregroundColor(npcPink)
                         + Text(npc).font(.system(size: mainSize * 0.52, weight: .bold)).foregroundColor(.white)
@@ -519,6 +522,7 @@ struct GiantSubtitleView: View {
                 .lineLimit(2)
                 .frame(width: geo.size.width * 0.86)
                 .position(x: geo.size.width / 2, y: geo.size.height * 0.13)
+                }
 
                 if let radio = radioText {
                     VStack(alignment: .trailing, spacing: 2) {

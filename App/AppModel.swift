@@ -1007,6 +1007,8 @@ final class AppModel: ObservableObject {
     func startStreaming(address: String, ps5: Bool, registKey: String,
                         onEvent: @escaping (String) -> Void) {
         stopCaptureForStreaming()
+        // 仅音频模式：强制关闭视频（完整串流功能已放弃）
+        settings.streamVideo = false
         installVideoPipelineIfNeeded()
         applyStreamProfile()
         // 按模式选账号：仅字幕 → 小号（若启用），完整串流 → 主号

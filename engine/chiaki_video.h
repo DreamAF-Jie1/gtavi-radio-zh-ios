@@ -25,6 +25,9 @@ void gs_chiaki_set_video_enabled(int enabled);
 /// 视频码率（kbps，0 = 用预设默认）
 void gs_chiaki_set_bitrate(int kbps);
 
+/// 向主机请求一个关键帧（丢帧后恢复画面）
+void gs_chiaki_request_idr(void);
+
 /// 发送手柄状态（x/y 取 -32768..32767）
 void gs_chiaki_send_controller(uint32_t buttons,
                                int16_t left_x, int16_t left_y,

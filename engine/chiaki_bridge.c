@@ -301,6 +301,13 @@ uint64_t gs_chiaki_get_rtt_us(void)
 }
 
 void gs_chiaki_set_bitrate(int kbps) { gs_bitrate_kbps = kbps; }
+void gs_chiaki_request_idr(void)
+{
+    if (gs_session_live) {
+        chiaki_session_request_idr(&gs_session);
+    }
+}
+
 int gs_chiaki_linked(void)
 {
     const void *fns[] = {
@@ -611,6 +618,7 @@ void gs_chiaki_set_video_cb(gs_video_cb_t cb, void *user) { (void)cb; (void)user
 
 void gs_chiaki_set_video_enabled(int enabled) { (void)enabled; }
 void gs_chiaki_set_bitrate(int kbps) { (void)kbps; }
+void gs_chiaki_request_idr(void) {}
 void gs_chiaki_send_controller(uint32_t buttons, int16_t lx, int16_t ly,
                                int16_t rx, int16_t ry, uint8_t l2, uint8_t r2)
 {

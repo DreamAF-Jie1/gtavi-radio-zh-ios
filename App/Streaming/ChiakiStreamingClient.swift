@@ -183,4 +183,8 @@ final class ChiakiStreamingClient: StreamingAudioSource {
     static func setBitrate(kbps: Int) {
         gs_chiaki_set_bitrate(Int32(kbps))
     }
+
+    static func requestIDR() {
+        gs_chiaki_request_idr()
+    }
 }

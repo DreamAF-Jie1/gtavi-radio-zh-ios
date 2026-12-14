@@ -67,7 +67,7 @@ struct Settings: Codable, Equatable {
     /// 双击 Options 发 PS 键
     var doubleOptionsForPS = true
     /// 串流视频码率（Mbps）
-    var streamBitrateMbps: Double = 15
+    var streamBitrateMbps: Double = 20
     /// 串流字幕布局（两套）
     var padStreamScale: Double = 0.85
     var padStreamY: Double = 0.86

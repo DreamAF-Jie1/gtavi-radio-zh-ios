@@ -490,10 +490,18 @@ struct SettingsView: View {
                     get: { model.settings.doubleOptionsForPS },
                     set: { model.settings.doubleOptionsForPS = $0; model.applySettings() }
                 ))
-                sliderRow("串流码率（Mbps）", value: Binding(
-                    get: { model.settings.streamBitrateMbps },
-                    set: { model.settings.streamBitrateMbps = $0; model.applySettings() }
-                ), range: 5...60)
+                Picker("串流码率", selection: Binding(
+                    get: { Int(model.settings.streamBitrateMbps) },
+                    set: { model.settings.streamBitrateMbps = Double($0); model.applySettings() }
+                )) {
+                    Text("10 Mbps").tag(10)
+                    Text("20 Mbps（推荐）").tag(20)
+                    Text("30 Mbps").tag(30)
+                    Text("50 Mbps（需强信号）").tag(50)
+                    Text("100 Mbps（仅网线）").tag(100)
+                }
+                .pickerStyle(.menu)
+
                 sliderRow("iPad 字号缩放", value: Binding(
                     get: { model.settings.padStreamScale },
                     set: { model.settings.padStreamScale = $0; model.applySettings() }

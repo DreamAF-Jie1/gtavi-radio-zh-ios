@@ -31,6 +31,9 @@ final class StreamingVideoState: ObservableObject {
         lastFrameAt = now
         framesSinceTick += 1
 
+        if framesLost > 0 {
+            ChiakiStreamingClient.requestIDR()
+        }
         decoder.push(data, framesLost: framesLost)
 
         if now - lastTick >= 0.5 {

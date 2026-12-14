@@ -504,4 +504,46 @@ struct GiantSubtitleView: View {
         return "\(prefix)：\(cue.zh)"
     }
 
+
+    private var streamingZones: Bool {
+        model.streamingActive && model.settings.streamVideo
+    }
+
+    private var zonesOverlay: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                if let npc = npcText {
+                    Text("本地人：").font(.system(size: mainSize * 0.52 * 0.68, weight: .semibold)).foregroundColor(npcPink)
+                        + Text(npc).font(.system(size: mainSize * 0.52, weight: .bold)).foregroundColor(.white)
+                }
+                .lineLimit(2)
+                .frame(width: geo.size.width * 0.86)
+                .position(x: geo.size.width / 2, y: geo.size.height * 0.13)
+
+                if let radio = radioText {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(radioAttributed(radio, size: mainSize * 0.34, withPrefix: true))
+                            .multilineTextAlignment(.trailing)
+                            .lineLimit(3)
+                    }
+                    .frame(width: geo.size.width * 0.44, alignment: .trailing)
+                    .position(x: geo.size.width * 0.99 - geo.size.width * 0.22,
+                              y: geo.size.height * 0.50)
+                }
+
+                if !model.policeLines.isEmpty {
+                    VStack(alignment: .leading, spacing: policeSize * 0.35) {
+                        ForEach(model.policeLines.prefix(3)) { line in
+                            policeAttributed(line, size: mainSize * 0.30)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
+                        }
+                    }
+                    .frame(width: geo.size.width * 0.44, alignment: .leading)
+                    .position(x: geo.size.width * 0.01 + geo.size.width * 0.22,
+                              y: geo.size.height * 0.50)
+                }
+            }
+        }
+    }
 }

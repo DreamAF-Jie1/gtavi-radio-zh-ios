@@ -502,22 +502,6 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.menu)
 
-                sliderRow("iPad 字号缩放", value: Binding(
-                    get: { model.settings.padStreamScale },
-                    set: { model.settings.padStreamScale = $0; model.applySettings() }
-                ), range: 0.4...1.2)
-                sliderRow("iPad 上下位置", value: Binding(
-                    get: { model.settings.padStreamY },
-                    set: { model.settings.padStreamY = $0; model.applySettings() }
-                ), range: 0.55...0.98)
-                sliderRow("iPhone 字号缩放", value: Binding(
-                    get: { model.settings.phoneStreamScale },
-                    set: { model.settings.phoneStreamScale = $0; model.applySettings() }
-                ), range: 0.4...1.2)
-                sliderRow("iPhone 上下位置", value: Binding(
-                    get: { model.settings.phoneStreamY },
-                    set: { model.settings.phoneStreamY = $0; model.applySettings() }
-                ), range: 0.55...0.98)
 
                 Toggle("播放游戏声音", isOn: Binding(
                     get: { model.settings.playStreamAudio },

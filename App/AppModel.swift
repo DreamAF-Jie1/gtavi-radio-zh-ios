@@ -409,7 +409,7 @@ final class AppModel: ObservableObject {
             DispatchQueue.main.async {
                 if let result { self.apply(result) }
                 if let dualSecondary { self.applySecondary(dualSecondary) }
-                if wantReport, !report.isEmpty { self.debugReport = report }
+                if wantReport, !report.isEmpty { self.debugReport = report + self.diagLine() }
             }
         }
         timer.resume()
@@ -647,18 +647,19 @@ final class AppModel: ObservableObject {
         PoliceSpeech.shared.speak(body, channel: .npc)
     }
 
-    private func tick() {
-        // 引擎长时间无命中：重置一次，避免内部状态卡死（无需断开重连）
-        let tickNow = ProcessInfo.processInfo.systemUptime
-        if lastMatchAt == 0 { lastMatchAt = tickNow }
-        // 只在"有声音但长时间没新匹配"时重置（避免静音时反复重置）
-        if tickNow - lastMatchAt > 1.0, tickNow - lastRecoveryAt > 8, levelDb > -45 {
-            lastRecoveryAt = tickNow
-            lastMatchAt = tickNow
-            core.reset()
-            NSLog("[gs] engine reset after long idle")
-        }
+    /// 诊断行：附加到调试信息里（用于定位 30–60 分钟后字幕停止的根因）
+    func diagLine() -> String {
+        let now = ProcessInfo.processInfo.systemUptime
+        let age = enginePosStamp > 0 ? now - enginePosStamp : -1
+        let matchAge = lastMatchAt > 0 ? now - lastMatchAt : -1
+        return "\n-- app --\nphase=\(phase) level=\(String(format: "%.1f", levelDb)) "
+            + "cur=\(currentLib)/\(currentTrack) pos=\(String(format: "%.2f", lastPos)) "
+            + "posAge=\(String(format: "%.1f", age)) matchAge=\(String(format: "%.1f", matchAge)) "
+            + "ticks=\(ticks) cues=\(cues.count) active=\(activeIndex) "
+            + "stream=\(streamingActive) npc=\(npcCue != nil) pol=\(policeLines.count)"
+    }
 
+    private func tick() {
         guard phase == .locked || phase == .switching else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if enginePosStamp == 0 { enginePosStamp = now }

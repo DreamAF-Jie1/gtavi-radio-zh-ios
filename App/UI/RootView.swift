@@ -21,12 +21,12 @@ struct RootView: View {
                         .ignoresSafeArea()
                 }
                 GiantSubtitleView(model: model, size: geo.size)
+                    .scaleEffect(streamLayoutScale(geo.size), anchor: .bottom)
+                    .offset(y: streamLayoutOffset(geo))
 
                 if model.settings.subtitleEditMode {
                     SubtitleLayoutEditor(model: model)
                 }
-                    .scaleEffect(streamLayoutScale(geo.size), anchor: .bottom)
-                    .offset(y: streamLayoutOffset(geo))
 
                 if model.streamingActive, model.settings.streamVideo, model.settings.showStreamStats {
                     VStack {

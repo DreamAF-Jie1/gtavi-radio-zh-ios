@@ -452,6 +452,7 @@ final class AppModel: ObservableObject {
         if phase != .error { phase = newPhase }
 
         if newPhase == .locked, r.trackN > 0 {
+            lastMatchAt = ProcessInfo.processInfo.systemUptime
             let foreground = (r.activeDomain == 1)
 
             // 前景：NPC 走独立行；警用走滚动缓冲
@@ -649,16 +650,13 @@ final class AppModel: ObservableObject {
     private func tick() {
         // 引擎长时间无命中：重置一次，避免内部状态卡死（无需断开重连）
         let tickNow = ProcessInfo.processInfo.systemUptime
-        if phase == .lost || phase == .searching {
-            if lastMatchAt == 0 { lastMatchAt = tickNow }
-            if tickNow - lastMatchAt > 8, tickNow - lastRecoveryAt > 30 {
-                lastRecoveryAt = tickNow
-                lastMatchAt = tickNow
-                core.reset()
-                NSLog("[gs] engine reset after long idle")
-            }
-        } else {
+        if lastMatchAt == 0 { lastMatchAt = tickNow }
+        // 只在"有声音但长时间没新匹配"时重置（避免静音时反复重置）
+        if tickNow - lastMatchAt > 8, tickNow - lastRecoveryAt > 30, levelDb > -45 {
+            lastRecoveryAt = tickNow
             lastMatchAt = tickNow
+            core.reset()
+            NSLog("[gs] engine reset after long idle")
         }
 
         guard phase == .locked || phase == .switching else { return }

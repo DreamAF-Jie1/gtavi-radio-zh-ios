@@ -202,6 +202,8 @@ final class AppModel: ObservableObject {
     private var npcVisibleSince: TimeInterval = 0
     private var npcGraceUntil: TimeInterval = 0
     private var enginePosStamp: TimeInterval = 0
+    private var lastMatchAt: TimeInterval = 0
+    private var lastRecoveryAt: TimeInterval = 0
     private var lastSpokenNpcText = ""
     private var lastSpokenRadioText = ""
     private var npcToken = 0
@@ -649,6 +651,18 @@ final class AppModel: ObservableObject {
         guard phase == .locked || phase == .switching else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if enginePosStamp == 0 { enginePosStamp = now }
+        // 引擎长时间无命中：重置一次，避免内部状态卡死（不再需要重连）
+        if phase == .lost || phase == .searching {
+            if lastMatchAt == 0 { lastMatchAt = now }
+            if now - lastMatchAt > 8, now - lastRecoveryAt > 30 {
+                lastRecoveryAt = now
+                lastMatchAt = now
+                core.reset()
+                NSLog("[gs] engine reset after long idle")
+            }
+        } else {
+            lastMatchAt = now
+        }
 
         // 引擎不再上报新位置（音频已结束/失锁）→ 冻结并清空，避免字幕继续往下走
         let stalledFor = now - enginePosStamp
@@ -1069,8 +1083,8 @@ final class AppModel: ObservableObject {
             if stats.frames == self.lastStreamFrames {
                 // 静音时主机仍会持续发帧；连续两次（约 10 秒）完全没有新帧才判为卡死
                 self.streamStallChecks += 1
-                if self.streamStallChecks >= 12 {
-                    self.streamingLog = "串流 60 秒无音频帧，已回退麦克风"
+                if self.streamStallChecks >= 2 {
+                    self.streamingLog = "串流 10 秒无音频帧，已回退麦克风"
                     self.stopStreaming()
                 }
             } else {

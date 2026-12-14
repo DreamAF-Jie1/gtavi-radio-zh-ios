@@ -469,10 +469,19 @@ struct SettingsView: View {
                     get: { model.settings.streamVideo },
                     set: { model.settings.streamVideo = $0; model.applySettings() }
                 ))
+                Toggle("仅字幕模式使用小号", isOn: Binding(
+                    get: { model.settings.altForSubtitleOnly },
+                    set: { model.settings.altForSubtitleOnly = $0; model.applySettings() }
                 ))
+                TextField("小号 PSN Account-ID", text: Binding(
+                    get: { model.settings.altPsnId },
+                    set: { model.settings.altPsnId = $0; model.applySettings() }
                 ))
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
+                TextField("小号 regist_key（注册后自动填入）", text: Binding(
+                    get: { model.settings.altRegistKey },
+                    set: { model.settings.altRegistKey = $0; model.applySettings() }
                 ))
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
@@ -480,17 +489,6 @@ struct SettingsView: View {
                 Toggle("双击 Options 发送 PS 键", isOn: Binding(
                     get: { model.settings.doubleOptionsForPS },
                     set: { model.settings.doubleOptionsForPS = $0; model.applySettings() }
-                ))
-                Button("唤醒 PS5（待机中）") {
-                    let rc = ChiakiStreamingClient.wake(host: model.savedHostAddress,
-                                                        registKey: model.savedRegistKey,
-                                                        ps5: true)
-                    model.streamingLog = rc == 0 ? "已发送唤醒包（约 10–20 秒启动）" : "唤醒失败 rc=\(rc)"
-                }
-                .buttonStyle(.bordered)
-                Toggle("H.265 编码（同画质省约 40% 码率）", isOn: Binding(
-                    get: { model.settings.useH265 },
-                    set: { model.settings.useH265 = $0; model.applySettings() }
                 ))
                 Picker("串流码率", selection: Binding(
                     get: { Int(model.settings.streamBitrateMbps) },
@@ -521,8 +519,6 @@ struct SettingsView: View {
                     set: { model.settings.phoneStreamY = $0; model.applySettings() }
                 ), range: 0.55...0.98)
 
-                }
-                .buttonStyle(.bordered)
                 Toggle("播放游戏声音", isOn: Binding(
                     get: { model.settings.playStreamAudio },
                     set: { model.settings.playStreamAudio = $0; model.applySettings() }

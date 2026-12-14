@@ -21,6 +21,10 @@ struct RootView: View {
                         .ignoresSafeArea()
                 }
                 GiantSubtitleView(model: model, size: geo.size)
+
+                if model.settings.subtitleEditMode {
+                    SubtitleLayoutEditor(model: model)
+                }
                     .scaleEffect(streamLayoutScale(geo.size), anchor: .bottom)
                     .offset(y: streamLayoutOffset(geo))
 

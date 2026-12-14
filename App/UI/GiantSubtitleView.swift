@@ -71,14 +71,8 @@ struct GiantSubtitleView: View {
             intelBar
             Spacer(minLength: 6)
 
-            Group {
-                if streamingZones {
-                    zonesOverlay
-                } else {
-                    subtitleBlock
-                        .offset(y: clampedOffset)
-                }
-            }
+            subtitleBlock
+                .offset(y: clampedOffset)
                 .animation(.easeOut(duration: 0.16), value: model.settings.verticalOffset)
 
             Spacer(minLength: 14)
@@ -506,58 +500,4 @@ struct GiantSubtitleView: View {
         return "\(prefix)：\(cue.zh)"
     }
 
-
-    private var streamingZones: Bool {
-        model.streamingActive && model.settings.streamVideo
-    }
-
-    private var zonesOverlay: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .topLeading) {
-                npcZone(geo)
-                radioZone(geo)
-                policeZone(geo)
-            }
-        }
-    }
-
-    private func npcZone(_ geo: GeometryProxy) -> some View {
-        let text = npcText ?? ""
-        return Group {
-            if !text.isEmpty {
-                Text("本地人：").font(.system(size: mainSize * 0.36, weight: .semibold)).foregroundColor(npcPink)
-                    + Text(text).font(.system(size: mainSize * 0.53, weight: .bold)).foregroundColor(.white)
-            }
-        }
-        .lineLimit(2)
-        .frame(width: geo.size.width * 0.86)
-        .position(x: geo.size.width / 2, y: geo.size.height * 0.13)
-    }
-
-    private func radioZone(_ geo: GeometryProxy) -> some View {
-        let text = radioText ?? ""
-        return Group {
-            if !text.isEmpty {
-                Text(radioAttributed(text, size: mainSize * 0.34, withPrefix: true))
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(3)
-            }
-        }
-        .frame(width: geo.size.width * 0.44, alignment: .trailing)
-        .position(x: geo.size.width * 0.77, y: geo.size.height * 0.50)
-    }
-
-    private func policeZone(_ geo: GeometryProxy) -> some View {
-        Group {
-            if !model.policeLines.isEmpty {
-                VStack(alignment: .leading, spacing: policeSize * 0.35) {
-                    ForEach(model.policeLines.prefix(3)) { line in
-                        policeAttributed(line, size: mainSize * 0.30)
-                            .lineLimit(2)
-                    }
-                }
-            }
-        }
-        .frame(width: geo.size.width * 0.44, alignment: .leading)
-        .position(x: geo.size.width * 0.23, y: geo.size.height * 0.50)
-    }
+}

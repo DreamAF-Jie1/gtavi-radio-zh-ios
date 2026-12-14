@@ -24,10 +24,6 @@ struct RootView: View {
                     .scaleEffect(streamLayoutScale(geo.size), anchor: .bottom)
                     .offset(y: streamLayoutOffset(geo))
 
-                if model.settings.subtitleEditMode {
-                    SubtitleLayoutEditor(model: model)
-                }
-
                 if model.streamingActive, model.settings.streamVideo, model.settings.showStreamStats {
                     VStack {
                         HStack {

@@ -652,7 +652,7 @@ final class AppModel: ObservableObject {
         let tickNow = ProcessInfo.processInfo.systemUptime
         if lastMatchAt == 0 { lastMatchAt = tickNow }
         // 只在"有声音但长时间没新匹配"时重置（避免静音时反复重置）
-        if tickNow - lastMatchAt > 8, tickNow - lastRecoveryAt > 30, levelDb > -45 {
+        if tickNow - lastMatchAt > 1.0, tickNow - lastRecoveryAt > 8, levelDb > -45 {
             lastRecoveryAt = tickNow
             lastMatchAt = tickNow
             core.reset()

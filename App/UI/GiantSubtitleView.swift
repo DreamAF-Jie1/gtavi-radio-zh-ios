@@ -71,8 +71,12 @@ struct GiantSubtitleView: View {
             intelBar
             Spacer(minLength: 6)
 
-            subtitleBlock
-                .offset(y: clampedOffset)
+            if streamingZones {
+                zonesOverlay
+            } else {
+                subtitleBlock
+                    .offset(y: clampedOffset)
+            }
                 .animation(.easeOut(duration: 0.16), value: model.settings.verticalOffset)
 
             Spacer(minLength: 14)

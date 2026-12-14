@@ -229,6 +229,7 @@ static int hex_to_bytes(const char *hex, uint8_t *out, size_t out_len)
 /* 视频开关：0 = 仅音频（默认，省电），1 = 音频+视频 */
 static int gs_video_enabled = 0;
 static int gs_bitrate_kbps = 0;
+static int gs_codec = 0;
 
 static gs_video_cb_t gs_video_cb = NULL;
 static void *gs_video_cb_user = NULL;
@@ -287,6 +288,9 @@ static void gs_apply_video_flags(ChiakiConnectInfo *info)
         chiaki_connect_video_profile_preset(&info->video_profile,
                                             CHIAKI_VIDEO_RESOLUTION_PRESET_1080p,
                                             CHIAKI_VIDEO_FPS_PRESET_60);
+        info->video_profile.codec = gs_codec == 2 ? CHIAKI_CODEC_H265_HDR
+                                   : gs_codec == 1 ? CHIAKI_CODEC_H265
+                                                   : CHIAKI_CODEC_H264;
         if (gs_bitrate_kbps > 0) {
             info->video_profile.bitrate = (unsigned int)gs_bitrate_kbps * 1000u;
         }
@@ -301,6 +305,7 @@ uint64_t gs_chiaki_get_rtt_us(void)
 }
 
 void gs_chiaki_set_bitrate(int kbps) { gs_bitrate_kbps = kbps; }
+void gs_chiaki_set_codec(int codec) { gs_codec = codec; }
 void gs_chiaki_request_idr(void)
 {
     if (gs_session_live) {
@@ -618,6 +623,7 @@ void gs_chiaki_set_video_cb(gs_video_cb_t cb, void *user) { (void)cb; (void)user
 
 void gs_chiaki_set_video_enabled(int enabled) { (void)enabled; }
 void gs_chiaki_set_bitrate(int kbps) { (void)kbps; }
+void gs_chiaki_set_codec(int codec) { (void)codec; }
 void gs_chiaki_request_idr(void) {}
 void gs_chiaki_send_controller(uint32_t buttons, int16_t lx, int16_t ly,
                                int16_t rx, int16_t ry, uint8_t l2, uint8_t r2)

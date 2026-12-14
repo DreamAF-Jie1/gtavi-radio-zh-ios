@@ -25,6 +25,9 @@ void gs_chiaki_set_video_enabled(int enabled);
 /// 视频码率（kbps，0 = 用预设默认）
 void gs_chiaki_set_bitrate(int kbps);
 
+/// 0=H264 1=H265 2=H265_HDR
+void gs_chiaki_set_codec(int codec);
+
 /// 向主机请求一个关键帧（丢帧后恢复画面）
 void gs_chiaki_request_idr(void);
 

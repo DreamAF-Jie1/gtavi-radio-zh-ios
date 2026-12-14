@@ -187,4 +187,8 @@ final class ChiakiStreamingClient: StreamingAudioSource {
     static func requestIDR() {
         gs_chiaki_request_idr()
     }
+
+    static func setCodec(_ codec: Int) {
+        gs_chiaki_set_codec(Int32(codec))
+    }
 }

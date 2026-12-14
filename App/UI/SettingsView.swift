@@ -490,6 +490,10 @@ struct SettingsView: View {
                     get: { model.settings.doubleOptionsForPS },
                     set: { model.settings.doubleOptionsForPS = $0; model.applySettings() }
                 ))
+                Toggle("H.265 编码（同画质省约 40% 码率）", isOn: Binding(
+                    get: { model.settings.useH265 },
+                    set: { model.settings.useH265 = $0; model.applySettings() }
+                ))
                 Picker("串流码率", selection: Binding(
                     get: { Int(model.settings.streamBitrateMbps) },
                     set: { model.settings.streamBitrateMbps = Double($0); model.applySettings() }

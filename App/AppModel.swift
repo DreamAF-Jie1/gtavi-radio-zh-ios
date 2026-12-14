@@ -1158,6 +1158,7 @@ final class AppModel: ObservableObject {
     private func installVideoPipelineIfNeeded() {
         ChiakiStreamingClient.setVideoEnabled(settings.streamVideo)
         ChiakiStreamingClient.setBitrate(kbps: Int(settings.streamBitrateMbps * 1000))
+        ChiakiStreamingClient.setCodec(settings.useH265 ? 1 : 0)
         guard settings.streamVideo else { return }
         if !videoCallbackInstalled {
             ChiakiStreamingClient.setVideoCallback(gsVideoTrampolineSwift, user: nil)

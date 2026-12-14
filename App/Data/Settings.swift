@@ -66,6 +66,12 @@ struct Settings: Codable, Equatable {
     var playStreamAudio = true
     /// 使用 H.265 编码（同画质省码率）
     var useH265 = false
+    /// 串流字幕布局（编辑模式保存）
+    var subtitleLayoutX: Double = 0.5
+    var subtitleLayoutY: Double = 0.86
+    var subtitleLayoutScale: Double = 0.8
+    /// 是否处于字幕布局编辑模式（不持久化）
+    var subtitleEditMode = false
     /// 双击 Options 发 PS 键
     var doubleOptionsForPS = true
     /// 串流视频码率（Mbps）
@@ -150,7 +156,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, useH265, doubleOptionsForPS, playStreamAudio, streamBitrateMbps, padStreamScale, padStreamY, phoneStreamScale, phoneStreamY, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, useH265, subtitleLayoutX, subtitleLayoutY, subtitleLayoutScale, subtitleEditMode, doubleOptionsForPS, playStreamAudio, streamBitrateMbps, padStreamScale, padStreamY, phoneStreamScale, phoneStreamY, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
@@ -180,6 +186,9 @@ struct Settings: Codable, Equatable {
         playStreamAudio = try container.decodeIfPresent(Bool.self, forKey: .playStreamAudio) ?? defaults.playStreamAudio
         streamBitrateMbps = try container.decodeIfPresent(Double.self, forKey: .streamBitrateMbps) ?? defaults.streamBitrateMbps
         doubleOptionsForPS = try container.decodeIfPresent(Bool.self, forKey: .doubleOptionsForPS) ?? defaults.doubleOptionsForPS
+        subtitleLayoutX = try container.decodeIfPresent(Double.self, forKey: .subtitleLayoutX) ?? defaults.subtitleLayoutX
+        subtitleLayoutY = try container.decodeIfPresent(Double.self, forKey: .subtitleLayoutY) ?? defaults.subtitleLayoutY
+        subtitleLayoutScale = try container.decodeIfPresent(Double.self, forKey: .subtitleLayoutScale) ?? defaults.subtitleLayoutScale
         useH265 = try container.decodeIfPresent(Bool.self, forKey: .useH265) ?? defaults.useH265
         padStreamScale = try container.decodeIfPresent(Double.self, forKey: .padStreamScale) ?? defaults.padStreamScale
         padStreamY = try container.decodeIfPresent(Double.self, forKey: .padStreamY) ?? defaults.padStreamY

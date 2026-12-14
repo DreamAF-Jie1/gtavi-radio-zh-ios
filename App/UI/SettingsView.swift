@@ -514,6 +514,10 @@ struct SettingsView: View {
                     model.streamingLog = rc == 0 ? "已发送唤醒包（约 10–20 秒启动）" : "唤醒失败 rc=\(rc)"
                 }
                 .buttonStyle(.bordered)
+                Button("编辑字幕布局（拖动/缩放后保存）") {
+                    model.settings.subtitleEditMode = true
+                }
+                .buttonStyle(.borderedProminent)
                 Toggle("H.265 编码（同画质省约 40% 码率）", isOn: Binding(
                     get: { model.settings.useH265 },
                     set: { model.settings.useH265 = $0; model.applySettings() }

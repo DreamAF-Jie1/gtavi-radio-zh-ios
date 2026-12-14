@@ -981,7 +981,10 @@ final class AppModel: ObservableObject {
     private func effectiveAccount() -> (psn: String, key: String, host: String) {
         let useAlt = settings.altForSubtitleOnly && !settings.streamVideo
         if useAlt {
-            return (settings.altPsnId, settings.altRegistKey,
+            let key = settings.altRegistKey.isEmpty
+                ? (UserDefaults.standard.string(forKey: "gs.altRegistKey") ?? "")
+                : settings.altRegistKey
+            return (settings.altPsnId, key,
                     settings.altHost.isEmpty ? savedHostAddress : settings.altHost)
         }
         return (savedPsnId, savedRegistKey, savedHostAddress)
@@ -1113,6 +1116,14 @@ final class AppModel: ObservableObject {
     }
 
     func refreshSpeechVoices() { speechVoiceEpoch += 1 }
+
+    /// 保存小号注册得到的 regist_key / morning
+    func rememberAltRegistKey(_ key: String, morning: String) {
+        settings.altRegistKey = key
+        UserDefaults.standard.set(key, forKey: "gs.altRegistKey")
+        UserDefaults.standard.set(morning, forKey: "gs.altMorning")
+        applySettings()
+    }
 
     func applySpeechSetting() {
         applySettings()

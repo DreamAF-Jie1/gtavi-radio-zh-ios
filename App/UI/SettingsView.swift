@@ -523,6 +523,21 @@ struct SettingsView: View {
                     set: { model.settings.phoneStreamY = $0; model.applySettings() }
                 ), range: 0.55...0.98)
 
+                Button("注册小号（用上面的账号 + 配对码）") {
+                    guard !model.savedHostAddress.isEmpty, !model.settings.altPsnId.isEmpty, !pinText.isEmpty else {
+                        model.streamingLog = "请先填主机 IP、小号账号和配对码"
+                        return
+                    }
+                    model.streamingLog = "小号注册中，请看 PS5 屏幕的配对码…"
+                    _ = ChiakiStreamingClient.register(host: model.savedHostAddress,
+                                                       psnOnlineId: model.settings.altPsnId,
+                                                       pin: pinText,
+                                                       ps5: true) { ok, key, morning, nick in
+                        if ok { model.rememberAltRegistKey(key, morning: morning) }
+                        model.streamingLog = ok ? "小号注册成功：\(nick)" : "小号注册失败"
+                    }
+                }
+                .buttonStyle(.bordered)
                 Toggle("播放游戏声音", isOn: Binding(
                     get: { model.settings.playStreamAudio },
                     set: { model.settings.playStreamAudio = $0; model.applySettings() }

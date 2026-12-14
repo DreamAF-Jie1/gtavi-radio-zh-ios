@@ -313,6 +313,22 @@ void gs_chiaki_request_idr(void)
     }
 }
 
+int gs_chiaki_wakeup(const char *host, const char *regist_key_hex, int ps5)
+{
+    if (!host || !*host || !regist_key_hex) return -1;
+    uint8_t key[16];
+    if (hex_to_bytes(regist_key_hex, key, sizeof(key)) != 16) return -2;
+    uint64_t credential = 0;
+    for (int i = 0; i < 8; i++) {
+        credential = (credential << 8) | key[i];
+    }
+    ChiakiDiscovery discovery;
+    if (chiaki_discovery_init(&discovery, &gs_log, AF_INET) != CHIAKI_ERR_SUCCESS) return -3;
+    ChiakiErrorCode err = chiaki_discovery_wakeup(&gs_log, &discovery, host, credential, ps5 != 0);
+    chiaki_discovery_fini(&discovery);
+    return err == CHIAKI_ERR_SUCCESS ? 0 : -4;
+}
+
 int gs_chiaki_linked(void)
 {
     const void *fns[] = {
@@ -625,6 +641,7 @@ void gs_chiaki_set_video_enabled(int enabled) { (void)enabled; }
 void gs_chiaki_set_bitrate(int kbps) { (void)kbps; }
 void gs_chiaki_set_codec(int codec) { (void)codec; }
 void gs_chiaki_request_idr(void) {}
+int gs_chiaki_wakeup(const char *host, const char *key, int ps5) { (void)host; (void)key; (void)ps5; return 0; }
 void gs_chiaki_send_controller(uint32_t buttons, int16_t lx, int16_t ly,
                                int16_t rx, int16_t ry, uint8_t l2, uint8_t r2)
 {

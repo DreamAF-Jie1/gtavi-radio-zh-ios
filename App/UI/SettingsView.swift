@@ -469,19 +469,10 @@ struct SettingsView: View {
                     get: { model.settings.streamVideo },
                     set: { model.settings.streamVideo = $0; model.applySettings() }
                 ))
-                Toggle("仅字幕模式使用小号", isOn: Binding(
-                    get: { model.settings.altForSubtitleOnly },
-                    set: { model.settings.altForSubtitleOnly = $0; model.applySettings() }
                 ))
-                TextField("小号 PSN Account-ID", text: Binding(
-                    get: { model.settings.altPsnId },
-                    set: { model.settings.altPsnId = $0; model.applySettings() }
                 ))
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
-                TextField("小号 regist_key（注册后自动填入）", text: Binding(
-                    get: { model.settings.altRegistKey },
-                    set: { model.settings.altRegistKey = $0; model.applySettings() }
                 ))
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
@@ -490,6 +481,13 @@ struct SettingsView: View {
                     get: { model.settings.doubleOptionsForPS },
                     set: { model.settings.doubleOptionsForPS = $0; model.applySettings() }
                 ))
+                Button("唤醒 PS5（待机中）") {
+                    let rc = ChiakiStreamingClient.wake(host: model.savedHostAddress,
+                                                        registKey: model.savedRegistKey,
+                                                        ps5: true)
+                    model.streamingLog = rc == 0 ? "已发送唤醒包（约 10–20 秒启动）" : "唤醒失败 rc=\(rc)"
+                }
+                .buttonStyle(.bordered)
                 Toggle("H.265 编码（同画质省约 40% 码率）", isOn: Binding(
                     get: { model.settings.useH265 },
                     set: { model.settings.useH265 = $0; model.applySettings() }
@@ -523,19 +521,6 @@ struct SettingsView: View {
                     set: { model.settings.phoneStreamY = $0; model.applySettings() }
                 ), range: 0.55...0.98)
 
-                Button("注册小号（用上面的账号 + 配对码）") {
-                    guard !model.savedHostAddress.isEmpty, !model.settings.altPsnId.isEmpty, !pinText.isEmpty else {
-                        model.streamingLog = "请先填主机 IP、小号账号和配对码"
-                        return
-                    }
-                    model.streamingLog = "小号注册中，请看 PS5 屏幕的配对码…"
-                    _ = ChiakiStreamingClient.register(host: model.savedHostAddress,
-                                                       psnOnlineId: model.settings.altPsnId,
-                                                       pin: pinText,
-                                                       ps5: true) { ok, key, morning, nick in
-                        if ok { model.rememberAltRegistKey(key, morning: morning) }
-                        model.streamingLog = ok ? "小号注册成功：\(nick)" : "小号注册失败"
-                    }
                 }
                 .buttonStyle(.bordered)
                 Toggle("播放游戏声音", isOn: Binding(

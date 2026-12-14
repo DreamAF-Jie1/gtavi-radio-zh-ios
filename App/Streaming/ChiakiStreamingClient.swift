@@ -191,4 +191,9 @@ final class ChiakiStreamingClient: StreamingAudioSource {
     static func setCodec(_ codec: Int) {
         gs_chiaki_set_codec(Int32(codec))
     }
+
+    /// 唤醒待机中的 PS5
+    static func wake(host: String, registKey: String, ps5: Bool) -> Int32 {
+        gs_chiaki_wakeup(host, registKey, ps5 ? 1 : 0)
+    }
 }

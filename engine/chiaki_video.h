@@ -31,6 +31,9 @@ void gs_chiaki_set_codec(int codec);
 /// 向主机请求一个关键帧（丢帧后恢复画面）
 void gs_chiaki_request_idr(void);
 
+/// 唤醒待机中的 PS5（regist_key 十六进制，ps5=1）
+int gs_chiaki_wakeup(const char *host, const char *regist_key_hex, int ps5);
+
 /// 发送手柄状态（x/y 取 -32768..32767）
 void gs_chiaki_send_controller(uint32_t buttons,
                                int16_t left_x, int16_t left_y,

@@ -10,6 +10,8 @@ final class ChiakiVideoDecoder {
     private var formatDescription: CMVideoFormatDescription?
     private var sps: Data?
     private var pps: Data?
+    private var vps: Data?
+    var isHEVC = false
     /// 1080p60 → 60fps 时间基
     private var fps: Int32 = 60
     private var frameIndex: Int64 = 0
@@ -30,10 +32,15 @@ final class ChiakiVideoDecoder {
             let type = first & 0x1F
             if type == 7 { sps = nalu }
             else if type == 8 { pps = nalu }
+            else if type == 32 { vps = nalu }
+            else if type == 33 { sps = nalu; isHEVC = true }
+            else if type == 34 { pps = nalu }
         }
 
         if let s = sps, let p = pps {
-            let newFormat = Self.makeFormat(sps: s, pps: p)
+            let newFormat = isHEVC
+                ? Self.makeHEVCFormat(vps: vps, sps: s, pps: p)
+                : Self.makeFormat(sps: s, pps: p)
             if let newFormat, formatDescription == nil {
                 formatDescription = newFormat
                 layer.flush()
@@ -143,6 +150,34 @@ final class ChiakiVideoDecoder {
             out.append(data.subdata(in: s..<data.endIndex))
         }
         return out.filter { !$0.isEmpty }
+    }
+
+    private static func makeHEVCFormat(vps: Data?, sps: Data, pps: Data) -> CMVideoFormatDescription? {
+        var sets: [Data] = []
+        if let vps { sets.append(vps) }
+        sets.append(sps)
+        sets.append(pps)
+        var pointers: [UnsafePointer<UInt8>] = []
+        var sizes: [Int] = []
+        var storage: [Data] = sets
+        for i in 0..<storage.count {
+            storage[i].withUnsafeBytes { raw in
+                if let base = raw.bindMemory(to: UInt8.self).baseAddress {
+                    pointers.append(base)
+                    sizes.append(storage[i].count)
+                }
+            }
+        }
+        var fd: CMVideoFormatDescription?
+        _ = CMVideoFormatDescriptionCreateFromHEVCParameterSets(
+            allocator: kCFAllocatorDefault,
+            parameterSetCount: pointers.count,
+            parameterSetPointers: pointers,
+            parameterSetSizes: sizes,
+            nalUnitHeaderLength: 4,
+            extensions: nil,
+            formatDescriptionOut: &fd)
+        return fd
     }
 
     private static func makeFormat(sps: Data, pps: Data) -> CMVideoFormatDescription? {

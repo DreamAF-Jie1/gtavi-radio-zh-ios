@@ -1170,6 +1170,7 @@ final class AppModel: ObservableObject {
         ChiakiStreamingClient.setVideoEnabled(settings.streamVideo)
         ChiakiStreamingClient.setBitrate(kbps: Int(settings.streamBitrateMbps * 1000))
         ChiakiStreamingClient.setCodec(settings.useH265 ? 1 : 0)
+        StreamingVideoState.shared.decoder.isHEVC = settings.useH265
         guard settings.streamVideo else { return }
         if !videoCallbackInstalled {
             ChiakiStreamingClient.setVideoCallback(gsVideoTrampolineSwift, user: nil)

@@ -50,16 +50,6 @@ final class GamepadInput {
             c.extendedGamepad?.valueChangedHandler = { [weak self] _, _ in
                 self?.sendCurrentState()
             }
-            // iOS 若暴露 Home(PS) 键，支持"双击 PS"触发
-            if let home = c.physicalInputProfile.buttons[GCInputButtonHome] {
-                home.pressedChangedHandler = { [weak self] _, _, pressed in
-                    guard let self, pressed else { return }
-                    let now = ProcessInfo.processInfo.systemUptime
-                    if now - self.lastHomePress < 0.4 {
-                        self.psPulseUntil = now + 0.15
-                    }
-                    self.lastHomePress = now
-                }
             }
         }
     }
@@ -83,10 +73,12 @@ final class GamepadInput {
         if pad.buttonMenu.isPressed {
             buttons |= 1 << 12      // Options
             let now = ProcessInfo.processInfo.systemUptime
-            if doubleOptionsForPS, now - lastOptionsPress < 0.35 {
-                psPulseUntil = now + 0.15   // 发 150ms 的 PS 脉冲
+            if doubleOptionsForPS, now - lastOptionsPress < 0.4 {
+                psPulseUntil = now + 0.12   // 只在双击时发 120ms PS 脉冲
+                lastOptionsPress = 0        // 消费掉，避免连锁触发
+            } else {
+                lastOptionsPress = now
             }
-            lastOptionsPress = now
         }
         if ProcessInfo.processInfo.systemUptime < psPulseUntil {
             buttons |= 1 << 15      // PS

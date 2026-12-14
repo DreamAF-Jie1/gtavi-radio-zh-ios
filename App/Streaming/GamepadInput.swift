@@ -50,7 +50,7 @@ final class GamepadInput {
             c.extendedGamepad?.valueChangedHandler = { [weak self] _, _ in
                 self?.sendCurrentState()
             }
-            }
+
         }
     }
 
@@ -73,12 +73,10 @@ final class GamepadInput {
         if pad.buttonMenu.isPressed {
             buttons |= 1 << 12      // Options
             let now = ProcessInfo.processInfo.systemUptime
-            if doubleOptionsForPS, now - lastOptionsPress < 0.4 {
-                psPulseUntil = now + 0.12   // 只在双击时发 120ms PS 脉冲
-                lastOptionsPress = 0        // 消费掉，避免连锁触发
-            } else {
-                lastOptionsPress = now
+            if doubleOptionsForPS, now - lastOptionsPress < 0.35 {
+                psPulseUntil = now + 0.15   // 发 150ms 的 PS 脉冲
             }
+            lastOptionsPress = now
         }
         if ProcessInfo.processInfo.systemUptime < psPulseUntil {
             buttons |= 1 << 15      // PS
@@ -89,10 +87,9 @@ final class GamepadInput {
             Int16(max(-1.0, min(1.0, v)) * 32767)
         }
         let lx = axis(pad.leftThumbstick.xAxis.value)
-        // PS5 的 Y 轴方向与 iOS GameController 相反，需要取反
-        let ly = axis(-pad.leftThumbstick.yAxis.value)
+        let ly = axis(pad.leftThumbstick.yAxis.value)
         let rx = axis(pad.rightThumbstick.xAxis.value)
-        let ry = axis(-pad.rightThumbstick.yAxis.value)
+        let ry = axis(pad.rightThumbstick.yAxis.value)
         let l2 = UInt8(max(0, min(255, Int(pad.leftTrigger.value * 255))))
         let r2 = UInt8(max(0, min(255, Int(pad.rightTrigger.value * 255))))
 

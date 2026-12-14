@@ -201,9 +201,9 @@ final class AppModel: ObservableObject {
     private var npcStamp: TimeInterval = 0
     private var npcVisibleSince: TimeInterval = 0
     private var npcGraceUntil: TimeInterval = 0
-    private var enginePosStamp: TimeInterval = 0
     private var lastMatchAt: TimeInterval = 0
     private var lastRecoveryAt: TimeInterval = 0
+    private var enginePosStamp: TimeInterval = 0
     private var lastSpokenNpcText = ""
     private var lastSpokenRadioText = ""
     private var npcToken = 0
@@ -215,7 +215,6 @@ final class AppModel: ObservableObject {
     private var streamRetries = 0
     private var lastStreamFrames: Int32 = 0
     private var streamConnected = false
-    private var videoCallbackInstalled = false
     private var lastKnownStreamFrames: Int32 = 0
     private var streamStallChecks = 0
     private var streamConnectAt: TimeInterval = 0
@@ -633,6 +632,18 @@ final class AppModel: ObservableObject {
     private func prunePoliceLines() {
         guard !policeLines.isEmpty else { return }
         let now = ProcessInfo.processInfo.systemUptime
+        // 引擎长时间无命中：重置一次，避免内部状态卡死（无需断开重连）
+        if phase == .lost || phase == .searching {
+            if lastMatchAt == 0 { lastMatchAt = now }
+            if now - lastMatchAt > 8, now - lastRecoveryAt > 30 {
+                lastRecoveryAt = now
+                lastMatchAt = now
+                core.reset()
+                NSLog("[gs] engine reset after long idle")
+            }
+        } else {
+            lastMatchAt = now
+        }
         let keep = max(3, settings.policeRetentionSec)
         let filtered = policeLines.filter { now - $0.at <= keep + 2.0 }
         if filtered.count != policeLines.count { policeLines = filtered }
@@ -651,18 +662,6 @@ final class AppModel: ObservableObject {
         guard phase == .locked || phase == .switching else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if enginePosStamp == 0 { enginePosStamp = now }
-        // 引擎长时间无命中：重置一次，避免内部状态卡死（不再需要重连）
-        if phase == .lost || phase == .searching {
-            if lastMatchAt == 0 { lastMatchAt = now }
-            if now - lastMatchAt > 8, now - lastRecoveryAt > 30 {
-                lastRecoveryAt = now
-                lastMatchAt = now
-                core.reset()
-                NSLog("[gs] engine reset after long idle")
-            }
-        } else {
-            lastMatchAt = now
-        }
 
         // 引擎不再上报新位置（音频已结束/失锁）→ 冻结并清空，避免字幕继续往下走
         let stalledFor = now - enginePosStamp
@@ -991,43 +990,20 @@ final class AppModel: ObservableObject {
     }
 
     /// 开始串流（手动地址：Tailscale 子网路由 / 手动填 IP 时使用）
-    /// 按模式选择账号：仅字幕 → 小号，完整串流 → 主号
-    private func effectiveAccount() -> (psn: String, key: String, host: String) {
-        let useAlt = settings.altForSubtitleOnly && !settings.streamVideo
-        if useAlt {
-            let key = settings.altRegistKey.isEmpty
-                ? (UserDefaults.standard.string(forKey: "gs.altRegistKey") ?? "")
-                : settings.altRegistKey
-            return (settings.altPsnId, key,
-                    settings.altHost.isEmpty ? savedHostAddress : settings.altHost)
-        }
-        return (savedPsnId, savedRegistKey, savedHostAddress)
-    }
-
     func startStreaming(address: String, ps5: Bool, registKey: String,
                         onEvent: @escaping (String) -> Void) {
         stopCaptureForStreaming()
-        // 仅音频模式：强制关闭视频（完整串流功能已放弃）
-        settings.streamVideo = false
-        installVideoPipelineIfNeeded()
         applyStreamProfile()
-        // 按模式选账号：仅字幕 → 小号（若启用），完整串流 → 主号
-        let acct = effectiveAccount()
-        let useAddress = acct.host.isEmpty ? address : acct.host
-        let useKey = acct.key.isEmpty ? registKey : acct.key
-        let useMorning = (settings.altForSubtitleOnly && !settings.streamVideo && !acct.key.isEmpty)
-            ? (UserDefaults.standard.string(forKey: "gs.altMorning") ?? savedMorning)
-            : savedMorning
-        savedHostAddress = useAddress
-        UserDefaults.standard.set(useAddress, forKey: "gs.hostAddr")
-        lastStreamHost = DiscoveredHost(id: useAddress, name: useAddress, address: useAddress,
+        savedHostAddress = address
+        UserDefaults.standard.set(address, forKey: "gs.hostAddr")
+        lastStreamHost = DiscoveredHost(id: address, name: address, address: address,
                                         isPS5: ps5, state: 1, appName: "")
         lastKnownStreamFrames = ChiakiStreamingClient.audioStats().frames
         streamConnectAt = ProcessInfo.processInfo.systemUptime
-        streamingLog = "连接 \(useAddress)…"
-        _ = ChiakiStreamingClient.connect(host: useAddress,
-                                          registKey: useKey,
-                                          morning: useMorning,
+        streamingLog = "连接 \(address)…"
+        _ = ChiakiStreamingClient.connect(host: address,
+                                          registKey: registKey,
+                                          morning: savedMorning,
                                           psnAccountId: "",
                                           ps5: ps5,
                                           engine: core.sessionHandle,
@@ -1046,9 +1022,6 @@ final class AppModel: ObservableObject {
     }
     /// 停止串流：断开会话并恢复麦克风
     func stopStreaming() {
-        GamepadInput.shared.stop()
-        ChiakiAudioOutput.shared.stop()
-        StreamingVideoState.shared.reset()
         keeper.stop()
         streamRetries = 0
         streamConnected = false
@@ -1133,14 +1106,6 @@ final class AppModel: ObservableObject {
 
     func refreshSpeechVoices() { speechVoiceEpoch += 1 }
 
-    /// 保存小号注册得到的 regist_key / morning
-    func rememberAltRegistKey(_ key: String, morning: String) {
-        settings.altRegistKey = key
-        UserDefaults.standard.set(key, forKey: "gs.altRegistKey")
-        UserDefaults.standard.set(morning, forKey: "gs.altMorning")
-        applySettings()
-    }
-
     func applySpeechSetting() {
         applySettings()
         guard started, !streamingActive, phase.isRunning else { return }
@@ -1179,27 +1144,6 @@ final class AppModel: ObservableObject {
         streamingActive = true
         lastStreamFrames = 0
         startStreamWatchdog()
-    }
-
-    /// 视频回调（C 函数指针，必须是全局函数）
-    private func installVideoPipelineIfNeeded() {
-        ChiakiStreamingClient.setVideoEnabled(settings.streamVideo)
-        ChiakiStreamingClient.setBitrate(kbps: Int(settings.streamBitrateMbps * 1000))
-        ChiakiStreamingClient.setCodec(settings.useH265 ? 1 : 0)
-        StreamingVideoState.shared.decoder.isHEVC = settings.useH265
-        guard settings.streamVideo else { return }
-        if !videoCallbackInstalled {
-            ChiakiStreamingClient.setVideoCallback(gsVideoTrampolineSwift, user: nil)
-            ChiakiStreamingClient.setPcmCallback(gsPcmTrampolineSwift)
-            videoCallbackInstalled = true
-        }
-        if settings.playStreamAudio {
-            ChiakiAudioOutput.shared.enabled = true
-            ChiakiAudioOutput.shared.start()
-        }
-        GamepadInput.shared.doubleOptionsForPS = settings.doubleOptionsForPS
-        GamepadInput.shared.start()
-        DispatchQueue.main.async { StreamingVideoState.shared.active = true }
     }
 
     private func resumeCaptureAfterStreaming() {

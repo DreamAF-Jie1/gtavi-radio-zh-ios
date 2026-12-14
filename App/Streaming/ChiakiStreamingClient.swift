@@ -165,35 +165,4 @@ final class ChiakiStreamingClient: StreamingAudioSource {
 
     func start() { phase = .unavailable }
     func stop() { phase = .unavailable }
-
-    /// 是否启用视频（0=仅音频）
-    static func setVideoEnabled(_ enabled: Bool) {
-        gs_chiaki_set_video_enabled(enabled ? 1 : 0)
-    }
-
-    /// 视频帧回调（Annex-B 码流）
-    static func setVideoCallback(_ cb: gs_video_cb_t?, user: UnsafeMutableRawPointer?) {
-        gs_chiaki_set_video_cb(cb, user)
-    }
-
-    static func setPcmCallback(_ cb: gs_pcm_cb_t?) {
-        gs_chiaki_set_pcm_cb(cb, nil)
-    }
-
-    static func setBitrate(kbps: Int) {
-        gs_chiaki_set_bitrate(Int32(kbps))
-    }
-
-    static func requestIDR() {
-        gs_chiaki_request_idr()
-    }
-
-    static func setCodec(_ codec: Int) {
-        gs_chiaki_set_codec(Int32(codec))
-    }
-
-    /// 唤醒待机中的 PS5
-    static func wake(host: String, registKey: String, ps5: Bool) -> Int32 {
-        gs_chiaki_wakeup(host, registKey, ps5 ? 1 : 0)
-    }
 }

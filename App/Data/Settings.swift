@@ -58,36 +58,6 @@ struct Settings: Codable, Equatable {
     /// 警用播报保留秒数（最后一条过期后淡出）
     var policeRetentionSec: Double = 15
     /// 警用语音播报
-    /// 串流时同时拉视频（完整远控）
-    var streamVideo = false
-    /// 显示串流延迟面板
-    var showStreamStats = true
-    /// 串流时播放游戏声音
-    var playStreamAudio = true
-    /// 使用 H.265 编码（同画质省码率）
-    var useH265 = false
-    /// 串流字幕布局（编辑模式保存）
-    var subtitleLayoutX: Double = 0.5
-    var subtitleLayoutY: Double = 0.86
-    var subtitleLayoutScale: Double = 0.8
-    /// 是否处于字幕布局编辑模式（不持久化）
-    var subtitleEditMode = false
-    /// 双击 Options 发 PS 键
-    var doubleOptionsForPS = true
-    /// 串流视频码率（Mbps）
-    var streamBitrateMbps: Double = 20
-    /// 串流字幕布局（两套）
-    var padStreamScale: Double = 0.85
-    var padStreamY: Double = 0.86
-    var phoneStreamScale: Double = 0.8
-    var phoneStreamY: Double = 0.88
-
-    /// 第二套账号（仅字幕模式用，例如小号）
-    var altPsnId = ""
-    var altRegistKey = ""
-    var altHost = ""
-    /// true = 仅字幕模式使用第二套账号
-    var altForSubtitleOnly = false
     var hudBarEnabled = true
     var policeSpeech = false
     var speechRadio = false
@@ -156,7 +126,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, streamVideo, showStreamStats, useH265, subtitleLayoutX, subtitleLayoutY, subtitleLayoutScale, subtitleEditMode, doubleOptionsForPS, playStreamAudio, streamBitrateMbps, padStreamScale, padStreamY, phoneStreamScale, phoneStreamY, altPsnId, altRegistKey, altHost, altForSubtitleOnly, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
@@ -181,23 +151,6 @@ struct Settings: Codable, Equatable {
         speechRadio = try container.decodeIfPresent(Bool.self, forKey: .speechRadio) ?? defaults.speechRadio
         speechNpc = try container.decodeIfPresent(Bool.self, forKey: .speechNpc) ?? defaults.speechNpc
         hudBarEnabled = try container.decodeIfPresent(Bool.self, forKey: .hudBarEnabled) ?? defaults.hudBarEnabled
-        streamVideo = try container.decodeIfPresent(Bool.self, forKey: .streamVideo) ?? defaults.streamVideo
-        showStreamStats = try container.decodeIfPresent(Bool.self, forKey: .showStreamStats) ?? defaults.showStreamStats
-        playStreamAudio = try container.decodeIfPresent(Bool.self, forKey: .playStreamAudio) ?? defaults.playStreamAudio
-        streamBitrateMbps = try container.decodeIfPresent(Double.self, forKey: .streamBitrateMbps) ?? defaults.streamBitrateMbps
-        doubleOptionsForPS = try container.decodeIfPresent(Bool.self, forKey: .doubleOptionsForPS) ?? defaults.doubleOptionsForPS
-        subtitleLayoutX = try container.decodeIfPresent(Double.self, forKey: .subtitleLayoutX) ?? defaults.subtitleLayoutX
-        subtitleLayoutY = try container.decodeIfPresent(Double.self, forKey: .subtitleLayoutY) ?? defaults.subtitleLayoutY
-        subtitleLayoutScale = try container.decodeIfPresent(Double.self, forKey: .subtitleLayoutScale) ?? defaults.subtitleLayoutScale
-        useH265 = try container.decodeIfPresent(Bool.self, forKey: .useH265) ?? defaults.useH265
-        padStreamScale = try container.decodeIfPresent(Double.self, forKey: .padStreamScale) ?? defaults.padStreamScale
-        padStreamY = try container.decodeIfPresent(Double.self, forKey: .padStreamY) ?? defaults.padStreamY
-        phoneStreamScale = try container.decodeIfPresent(Double.self, forKey: .phoneStreamScale) ?? defaults.phoneStreamScale
-        phoneStreamY = try container.decodeIfPresent(Double.self, forKey: .phoneStreamY) ?? defaults.phoneStreamY
-        altPsnId = try container.decodeIfPresent(String.self, forKey: .altPsnId) ?? defaults.altPsnId
-        altRegistKey = try container.decodeIfPresent(String.self, forKey: .altRegistKey) ?? defaults.altRegistKey
-        altHost = try container.decodeIfPresent(String.self, forKey: .altHost) ?? defaults.altHost
-        altForSubtitleOnly = try container.decodeIfPresent(Bool.self, forKey: .altForSubtitleOnly) ?? defaults.altForSubtitleOnly
         micGain = try container.decodeIfPresent(Double.self, forKey: .micGain) ?? defaults.micGain
         silenceDb = try container.decodeIfPresent(Double.self, forKey: .silenceDb) ?? defaults.silenceDb
         sensitivity = try container.decodeIfPresent(Int.self, forKey: .sensitivity) ?? defaults.sensitivity

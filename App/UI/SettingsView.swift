@@ -465,73 +465,6 @@ struct SettingsView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(model.savedHostAddress.isEmpty && model.discoveredHosts.isEmpty && !model.streamingActive)
                 }
-                Toggle("完整串流（视频+手柄）", isOn: Binding(
-                    get: { model.settings.streamVideo },
-                    set: { model.settings.streamVideo = $0; model.applySettings() }
-                ))
-                Toggle("仅字幕模式使用小号", isOn: Binding(
-                    get: { model.settings.altForSubtitleOnly },
-                    set: { model.settings.altForSubtitleOnly = $0; model.applySettings() }
-                ))
-                TextField("小号 PSN Account-ID", text: Binding(
-                    get: { model.settings.altPsnId },
-                    set: { model.settings.altPsnId = $0; model.applySettings() }
-                ))
-                .textFieldStyle(.roundedBorder)
-                .autocorrectionDisabled()
-                TextField("小号 regist_key（注册后自动填入）", text: Binding(
-                    get: { model.settings.altRegistKey },
-                    set: { model.settings.altRegistKey = $0; model.applySettings() }
-                ))
-                .textFieldStyle(.roundedBorder)
-                .autocorrectionDisabled()
-                Text("串流字幕布局（按设备分别保存）").font(.caption).foregroundStyle(.secondary)
-                Toggle("双击 Options 发送 PS 键", isOn: Binding(
-                    get: { model.settings.doubleOptionsForPS },
-                    set: { model.settings.doubleOptionsForPS = $0; model.applySettings() }
-                ))
-                Picker("串流码率", selection: Binding(
-                    get: { Int(model.settings.streamBitrateMbps) },
-                    set: { model.settings.streamBitrateMbps = Double($0); model.applySettings() }
-                )) {
-                    Text("10 Mbps").tag(10)
-                    Text("20 Mbps（推荐）").tag(20)
-                    Text("30 Mbps").tag(30)
-                    Text("50 Mbps（需强信号）").tag(50)
-                    Text("100 Mbps（仅网线）").tag(100)
-                }
-                .pickerStyle(.menu)
-
-
-                Toggle("播放游戏声音", isOn: Binding(
-                    get: { model.settings.playStreamAudio },
-                    set: { model.settings.playStreamAudio = $0; model.applySettings() }
-                ))
-                Button("唤醒 PS5（待机中）") {
-                    let rc = ChiakiStreamingClient.wake(host: model.savedHostAddress,
-                                                        registKey: model.savedRegistKey,
-                                                        ps5: true)
-                    model.streamingLog = rc == 0 ? "已发送唤醒包（约 10–20 秒启动）" : "唤醒失败 rc=\(rc)"
-                }
-                .buttonStyle(.bordered)
-                Button("编辑字幕布局（拖动/缩放后保存）") {
-                    model.settings.subtitleEditMode = true
-                }
-                .buttonStyle(.borderedProminent)
-                Toggle("H.265 编码（同画质省约 40% 码率）", isOn: Binding(
-                    get: { model.settings.useH265 },
-                    set: { model.settings.useH265 = $0; model.applySettings() }
-                ))
-                Toggle("显示延迟面板", isOn: Binding(
-                    get: { model.settings.showStreamStats },
-                    set: { model.settings.showStreamStats = $0; model.applySettings() }
-                ))
-                Text(model.settings.streamVideo
-                     ? "拉取 1080p60 画面并接收手柄输入；字幕叠加在画面上"
-                     : "仅音频模式：省电、延迟最低，只用于字幕识别")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-
                 TextField("PSN Account-ID（base64）或在线 ID", text: Binding(
                     get: { model.savedPsnId },
                     set: { model.savedPsnId = $0; UserDefaults.standard.set($0, forKey: "gs.psnId") }))
@@ -592,17 +525,6 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(model.policeStatus.hasPrefix("已挂载") ? .green : .secondary)
             }
-        }
-    }
-
-    private func sliderRow(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title).font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Text(String(format: "%.2f", value.wrappedValue)).font(.caption2).foregroundStyle(.secondary)
-            }
-            Slider(value: value, in: range, step: 0.02)
         }
     }
 }

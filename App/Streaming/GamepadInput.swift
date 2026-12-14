@@ -9,6 +9,7 @@ final class GamepadInput {
     private var timer: Timer?
     /// 双击 Options 触发 PS 键（iOS 不暴露 PS 键，只能替代）
     private var lastOptionsPress: TimeInterval = 0
+    private var lastHomePress: TimeInterval = 0
     private var psPulseUntil: TimeInterval = 0
     var doubleOptionsForPS = true
     private var observers: [NSObjectProtocol] = []
@@ -48,6 +49,17 @@ final class GamepadInput {
             if c.extendedGamepad == nil { continue }
             c.extendedGamepad?.valueChangedHandler = { [weak self] _, _ in
                 self?.sendCurrentState()
+            }
+            // iOS 若暴露 Home(PS) 键，支持"双击 PS"触发
+            if let home = c.physicalInputProfile.buttons[GCInputButtonHome] {
+                home.pressedChangedHandler = { [weak self] _, _, pressed in
+                    guard let self, pressed else { return }
+                    let now = ProcessInfo.processInfo.systemUptime
+                    if now - self.lastHomePress < 0.4 {
+                        self.psPulseUntil = now + 0.15
+                    }
+                    self.lastHomePress = now
+                }
             }
         }
     }

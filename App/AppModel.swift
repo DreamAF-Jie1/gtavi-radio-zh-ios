@@ -693,11 +693,9 @@ final class AppModel: ObservableObject {
         guard levelDb > -45, silent > 5.0, now - lastStallNoticeAt > 30 else { return }
         lastStallNoticeAt = now
         let posAge = enginePosStamp > 0 ? now - enginePosStamp : -1
-        stallNotice = "已停止更新 \(Int(silent))s · 请到 设置 → 调试 截图（隔 30 秒再截一张）"
     }
 
     private func tick() {
-        checkStallDiagnosis(ProcessInfo.processInfo.systemUptime)
         guard phase == .locked || phase == .switching else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if enginePosStamp == 0 { enginePosStamp = now }

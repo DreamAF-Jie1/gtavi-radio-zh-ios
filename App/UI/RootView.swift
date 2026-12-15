@@ -19,27 +19,7 @@ struct RootView: View {
                 GiantSubtitleView(model: model, size: geo.size)
                 hud
 
-                if !model.stallNotice.isEmpty {
-                    VStack {
-                        HStack(spacing: 8) {
-                            Text(model.stallNotice)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(.white)
-                                .lineLimit(3)
-                            Spacer(minLength: 4)
-                            Button("X") { model.stallNotice = "" }
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(.white.opacity(0.8))
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(.black.opacity(0.78)))
-                        .padding(.horizontal, 12)
-                        .padding(.top, 46)
-                        Spacer()
-                    }
-                    .transition(.opacity)
-                }
+
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .contentShape(Rectangle())

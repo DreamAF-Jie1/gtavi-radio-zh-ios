@@ -144,6 +144,27 @@ final class AppModel: ObservableObject {
         stopStreaming()
     }
 
+    /// 串流断线/卡帧：自动重连，重试多次仍失败才回退麦克风
+    private func autoReconnectStream(_ reason: String) {
+        guard streamingActive, let host = lastStreamHost else { return }
+        streamRetries += 1
+        if streamRetries <= 5 {
+            streamingLog = "\(reason) → 自动重连（第 \(streamRetries) 次）"
+            ChiakiStreamingClient.disconnect()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+                guard let self, self.streamingActive else { return }
+                self.reconnectStreaming(host: host)
+                self.lastStreamFrames = ChiakiStreamingClient.audioStats().frames
+                self.lastKnownStreamFrames = self.lastStreamFrames
+                self.streamStallChecks = 0
+                self.streamConnectAt = ProcessInfo.processInfo.systemUptime
+            }
+        } else {
+            streamingLog = "\(reason) → 重连失败，回退麦克风"
+            stopStreaming()
+        }
+    }
+
     private func reconnectStreaming(host: DiscoveredHost) {
         _ = ChiakiStreamingClient.connect(host: host.address,
                                           registKey: savedRegistKey,
@@ -656,7 +677,7 @@ final class AppModel: ObservableObject {
             + "cur=\(currentLib)/\(currentTrack) pos=\(String(format: "%.2f", lastPos)) "
             + "posAge=\(String(format: "%.1f", age)) matchAge=\(String(format: "%.1f", matchAge)) "
             + "ticks=\(ticks) cues=\(cues.count) active=\(activeIndex) "
-            + "stream=\(streamingActive) npc=\(npcCue != nil) pol=\(policeLines.count)"
+            + "stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries) log=[\(streamingLog.prefix(60))] npc=\(npcCue != nil) pol=\(policeLines.count)"
     }
 
     private func tick() {
@@ -1060,8 +1081,7 @@ final class AppModel: ObservableObject {
                 // 静音时主机仍会持续发帧；连续两次（约 10 秒）完全没有新帧才判为卡死
                 self.streamStallChecks += 1
                 if self.streamStallChecks >= 2 {
-                    self.streamingLog = "串流 10 秒无音频帧，已回退麦克风"
-                    self.stopStreaming()
+                    self.autoReconnectStream("串流 10 秒无音频帧")
                 }
             } else {
                 self.streamStallChecks = 0

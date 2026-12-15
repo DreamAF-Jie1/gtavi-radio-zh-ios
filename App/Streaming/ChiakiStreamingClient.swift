@@ -176,4 +176,9 @@ final class ChiakiStreamingClient: StreamingAudioSource {
     static func setEngine(_ handle: OpaquePointer?) {
         gs_chiaki_set_engine(handle)
     }
+
+    /// 解码后 PCM 的 RMS dBFS（判断串流音频本身是否静音）
+    static func streamRmsDb() -> Float {
+        gs_chiaki_stream_rms_db()
+    }
 }

@@ -35,6 +35,8 @@ void gs_chiaki_request_idr(void);
 int gs_chiaki_wakeup(const char *host, const char *regist_key_hex, int ps5);
 
 /// 引擎推入统计：ok=成功帧数 skip=引擎为空跳过次数 ptr=当前引擎指针
+/// 解码后 PCM 的 RMS（dBFS），用于判断串流音频本身是否静音
+float gs_chiaki_stream_rms_db(void);
 void gs_chiaki_push_stats(unsigned long long *ok, unsigned long long *skip, unsigned long long *ptr);
 
 /// 发送手柄状态（x/y 取 -32768..32767）

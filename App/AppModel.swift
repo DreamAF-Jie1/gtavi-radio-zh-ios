@@ -679,6 +679,7 @@ final class AppModel: ObservableObject {
             + "cur=\(currentLib)/\(currentTrack) pos=\(String(format: "%.2f", lastPos)) "
             + "posAge=\(String(format: "%.1f", age)) matchAge=\(String(format: "%.1f", matchAge)) "
             + "ticks=\(ticks) cues=\(cues.count) active=\(activeIndex) "
+            + "rms=\(String(format: "%.1f", ChiakiStreamingClient.streamRmsDb())) "
             + "push=\(ChiakiStreamingClient.pushStats().ok)/\(ChiakiStreamingClient.pushStats().skip) ptr=\(String(ChiakiStreamingClient.pushStats().ptr, radix: 16)) "
             + "stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries) log=[\(streamingLog.prefix(60))] npc=\(npcCue != nil) pol=\(policeLines.count)"
     }

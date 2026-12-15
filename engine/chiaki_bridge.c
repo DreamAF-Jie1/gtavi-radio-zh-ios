@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <stdbool.h>
+#include <math.h>
 
 /* 前置声明：PCM 播放回调（音频帧回调里用到） */
 static gs_pcm_cb_t gs_pcm_cb;
@@ -55,6 +56,7 @@ static volatile int gs_decoded_samples = 0;
 static GS_Session *gs_engine = NULL;
 static unsigned long long gs_push_ok = 0;
 static unsigned long long gs_push_skip = 0;
+static float gs_stream_rms_db = -99.0f;
 static int16_t gs_pcm[8192];
 static float gs_mono[8192];
 
@@ -125,6 +127,13 @@ static void gs_audio_frame_cb(uint8_t *buf, size_t buf_size, void *user)
     if (gs_pcm_cb) {
         gs_pcm_cb(gs_mono, (size_t)n, gs_audio_rate > 0 ? gs_audio_rate : 48000, gs_pcm_cb_user);
     }
+    {
+        double sum = 0.0;
+        for (int i = 0; i < n; i++) sum += (double)gs_mono[i] * (double)gs_mono[i];
+        double rms = n > 0 ? sqrt(sum / (double)n) : 0.0;
+        gs_stream_rms_db = rms > 1e-7 ? (float)(20.0 * log10(rms)) : -99.0f;
+    }
+
     if (gs_engine) {
         gs_push_ok++;
         gs_session_push_interleaved_float(gs_engine, gs_mono, (size_t)n);
@@ -595,6 +604,8 @@ int gs_chiaki_set_pin(const char *pin)
     return (int)chiaki_session_set_login_pin(&gs_session, bytes, n);
 }
 
+float gs_chiaki_stream_rms_db(void) { return gs_stream_rms_db; }
+
 void gs_chiaki_push_stats(unsigned long long *ok, unsigned long long *skip, unsigned long long *ptr)
 {
     if (ok) *ok = gs_push_ok;
@@ -653,6 +664,7 @@ void gs_chiaki_set_video_enabled(int enabled) { (void)enabled; }
 void gs_chiaki_set_bitrate(int kbps) { (void)kbps; }
 void gs_chiaki_set_codec(int codec) { (void)codec; }
 void gs_chiaki_request_idr(void) {}
+float gs_chiaki_stream_rms_db(void) { return -99.0f; }
 void gs_chiaki_push_stats(unsigned long long *ok, unsigned long long *skip, unsigned long long *ptr) { if (ok) *ok=0; if (skip) *skip=0; if (ptr) *ptr=0; }
 int gs_chiaki_wakeup(const char *host, const char *key, int ps5) { (void)host; (void)key; (void)ps5; return 0; }
 void gs_chiaki_send_controller(uint32_t buttons, int16_t lx, int16_t ly,

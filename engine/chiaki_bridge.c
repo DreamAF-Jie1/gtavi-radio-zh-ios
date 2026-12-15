@@ -53,6 +53,8 @@ static int gs_opus_channels = 0;
 static volatile int gs_decoded_frames = 0;
 static volatile int gs_decoded_samples = 0;
 static GS_Session *gs_engine = NULL;
+static unsigned long long gs_push_ok = 0;
+static unsigned long long gs_push_skip = 0;
 static int16_t gs_pcm[8192];
 static float gs_mono[8192];
 
@@ -124,7 +126,10 @@ static void gs_audio_frame_cb(uint8_t *buf, size_t buf_size, void *user)
         gs_pcm_cb(gs_mono, (size_t)n, gs_audio_rate > 0 ? gs_audio_rate : 48000, gs_pcm_cb_user);
     }
     if (gs_engine) {
+        gs_push_ok++;
         gs_session_push_interleaved_float(gs_engine, gs_mono, (size_t)n);
+    } else {
+        gs_push_skip++;
     }
 }
 
@@ -590,6 +595,13 @@ int gs_chiaki_set_pin(const char *pin)
     return (int)chiaki_session_set_login_pin(&gs_session, bytes, n);
 }
 
+void gs_chiaki_push_stats(unsigned long long *ok, unsigned long long *skip, unsigned long long *ptr)
+{
+    if (ok) *ok = gs_push_ok;
+    if (skip) *skip = gs_push_skip;
+    if (ptr) *ptr = (unsigned long long)(uintptr_t)gs_engine;
+}
+
 void gs_chiaki_disconnect(void)
 {
     if (!gs_session_live) {
@@ -641,6 +653,7 @@ void gs_chiaki_set_video_enabled(int enabled) { (void)enabled; }
 void gs_chiaki_set_bitrate(int kbps) { (void)kbps; }
 void gs_chiaki_set_codec(int codec) { (void)codec; }
 void gs_chiaki_request_idr(void) {}
+void gs_chiaki_push_stats(unsigned long long *ok, unsigned long long *skip, unsigned long long *ptr) { if (ok) *ok=0; if (skip) *skip=0; if (ptr) *ptr=0; }
 int gs_chiaki_wakeup(const char *host, const char *key, int ps5) { (void)host; (void)key; (void)ps5; return 0; }
 void gs_chiaki_send_controller(uint32_t buttons, int16_t lx, int16_t ly,
                                int16_t rx, int16_t ry, uint8_t l2, uint8_t r2)

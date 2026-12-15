@@ -165,4 +165,10 @@ final class ChiakiStreamingClient: StreamingAudioSource {
 
     func start() { phase = .unavailable }
     func stop() { phase = .unavailable }
+
+    static func pushStats() -> (ok: UInt64, skip: UInt64, ptr: UInt64) {
+        var ok: UInt64 = 0, skip: UInt64 = 0, ptr: UInt64 = 0
+        gs_chiaki_push_stats(&ok, &skip, &ptr)
+        return (ok, skip, ptr)
+    }
 }

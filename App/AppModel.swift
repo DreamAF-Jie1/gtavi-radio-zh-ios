@@ -675,6 +675,7 @@ final class AppModel: ObservableObject {
             + "cur=\(currentLib)/\(currentTrack) pos=\(String(format: "%.2f", lastPos)) "
             + "posAge=\(String(format: "%.1f", age)) matchAge=\(String(format: "%.1f", matchAge)) "
             + "ticks=\(ticks) cues=\(cues.count) active=\(activeIndex) "
+            + "push=\(ChiakiStreamingClient.pushStats().ok)/\(ChiakiStreamingClient.pushStats().skip) ptr=\(String(ChiakiStreamingClient.pushStats().ptr, radix: 16)) "
             + "stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries) log=[\(streamingLog.prefix(60))] npc=\(npcCue != nil) pol=\(policeLines.count)"
     }
 
@@ -687,16 +688,7 @@ final class AppModel: ObservableObject {
         guard levelDb > -45, silent > 5.0, now - lastStallNoticeAt > 30 else { return }
         lastStallNoticeAt = now
         let posAge = enginePosStamp > 0 ? now - enginePosStamp : -1
-        let why: String
-        if phase == .lost || phase == .searching {
-            why = "引擎未锁定（票数 \(votes)/9，置信 \(String(format: "%.2f", confidence))）"
-        } else if posAge > 2.0 {
-            why = "引擎位置停止推进（\(String(format: "%.1f", posAge))s 未更新）"
-        } else {
-            why = "引擎已锁定但无新内容命中"
-        }
-        stallNotice = "字幕已 \(Int(silent))s 未更新：" + why
-            + " | level=\(String(format: "%.1f", levelDb)) phase=\(phase) stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries)"
+        stallNotice = "已停止更新 \(Int(silent))s · 请到 设置 → 调试 截图（隔 30 秒再截一张）"
     }
 
     private func tick() {

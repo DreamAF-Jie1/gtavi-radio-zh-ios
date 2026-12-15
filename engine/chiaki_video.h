@@ -34,6 +34,9 @@ void gs_chiaki_request_idr(void);
 /// 唤醒待机中的 PS5（regist_key 十六进制，ps5=1）
 int gs_chiaki_wakeup(const char *host, const char *regist_key_hex, int ps5);
 
+/// 引擎推入统计：ok=成功帧数 skip=引擎为空跳过次数 ptr=当前引擎指针
+void gs_chiaki_push_stats(unsigned long long *ok, unsigned long long *skip, unsigned long long *ptr);
+
 /// 发送手柄状态（x/y 取 -32768..32767）
 void gs_chiaki_send_controller(uint32_t buttons,
                                int16_t left_x, int16_t left_y,

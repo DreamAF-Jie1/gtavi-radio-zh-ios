@@ -679,7 +679,7 @@ final class AppModel: ObservableObject {
             + "cur=\(currentLib)/\(currentTrack) pos=\(String(format: "%.2f", lastPos)) "
             + "posAge=\(String(format: "%.1f", age)) matchAge=\(String(format: "%.1f", matchAge)) "
             + "ticks=\(ticks) cues=\(cues.count) active=\(activeIndex) "
-            + "rms=\(String(format: "%.1f", ChiakiStreamingClient.streamRmsDb())) "
+            + "rms=\(String(format: "%.1f", ChiakiStreamingClient.streamRmsDb())) timers=\(stepTimer != nil ? 1 : 0) "
             + "push=\(ChiakiStreamingClient.pushStats().ok)/\(ChiakiStreamingClient.pushStats().skip) ptr=\(String(ChiakiStreamingClient.pushStats().ptr, radix: 16)) "
             + "stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries) log=[\(streamingLog.prefix(60))] npc=\(npcCue != nil) pol=\(policeLines.count)"
     }
@@ -851,6 +851,7 @@ final class AppModel: ObservableObject {
     }
 
     private func handleInterruption(_ note: Notification) {
+        guard !streamingActive else { return }
         guard let info = note.userInfo,
               let raw = info[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
@@ -869,7 +870,7 @@ final class AppModel: ObservableObject {
     }
 
     private func scheduleRestart(after delay: Double) {
-        guard started, !restarting else { return }
+        guard started, !restarting, !streamingActive else { return }
         let now = ProcessInfo.processInfo.systemUptime
         // 冷却 3 秒：任何通知风暴都只允许一次恢复
         guard now - lastRestartAt > 3.0 else { return }
@@ -883,7 +884,7 @@ final class AppModel: ObservableObject {
     }
 
     private func restartAudio() {
-        guard started, !restarting else { return }
+        guard started, !restarting, !streamingActive else { return }
         restarting = true
         defer { restarting = false }
 
@@ -1075,6 +1076,12 @@ final class AppModel: ObservableObject {
         streamWatchdog?.invalidate()
         streamWatchdog = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
             guard let self, self.streamingActive else { return }
+            // 兜底：串流中定时器被停（如音频中断）→ 自动恢复，不需重连
+            if self.stepTimer == nil, self.isRunning {
+                self.startTimers()
+                if self.phase == .lost || self.phase == .error { self.phase = .searching }
+                self.streamingLog = "检测到识别定时器停止，已自动重启"
+            }
             let stats = ChiakiStreamingClient.audioStats()
 
             // 没收到"已连接"事件，但音频帧在涨 → 视为串流正常
@@ -1179,6 +1186,10 @@ final class AppModel: ObservableObject {
     private func stopCaptureForStreaming() {
         capture.onFrames = nil
         capture.stop()
+        // 串流期间不要录音会话，避免系统麦克风黄点；朗读仍可用 playback
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
         streamingActive = true
         lastStreamFrames = 0
         startStreamWatchdog()

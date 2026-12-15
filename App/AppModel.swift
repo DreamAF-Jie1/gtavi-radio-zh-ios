@@ -90,6 +90,10 @@ final class AppModel: ObservableObject {
     @Published var effectiveMode = 4
     @Published var inputName = "内置麦克风"
     var inputDescription: String { capture.sessionDescription }
+    /// 调试界面显示用的真实输入源（串流中不再误报"iPhone 麦克风"）
+    var sourceDisplay: String {
+        streamingActive ? "PS5 stream (audio)" : (inputName + " · " + inputDescription)
+    }
 
     // 多区域显示（E1）
     @Published var npcCue: Cue?
@@ -104,6 +108,8 @@ final class AppModel: ObservableObject {
     @Published var discoveredHosts: [DiscoveredHost] = []
     @Published var discovering = false
     @Published var streamingActive = false
+    /// 字幕长时间无命中时自动弹出的诊断提示
+    @Published var stallNotice = ""
     @Published var savedRegistKey = UserDefaults.standard.string(forKey: "gs.registKey") ?? ""
     @Published var savedMorning = UserDefaults.standard.string(forKey: "gs.morning") ?? ""
     @Published var savedHostAddress = UserDefaults.standard.string(forKey: "gs.hostAddr") ?? ""
@@ -465,6 +471,7 @@ final class AppModel: ObservableObject {
 
         if newPhase == .locked, r.trackN > 0 {
             lastMatchAt = ProcessInfo.processInfo.systemUptime
+            if !stallNotice.isEmpty { stallNotice = "" }
             let foreground = (r.activeDomain == 1)
 
             // 前景：NPC 走独立行；警用走滚动缓冲
@@ -671,7 +678,29 @@ final class AppModel: ObservableObject {
             + "stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries) log=[\(streamingLog.prefix(60))] npc=\(npcCue != nil) pol=\(policeLines.count)"
     }
 
+    private var lastStallNoticeAt: TimeInterval = 0
+
+    /// 字幕长时间不更新时，生成一条可复制的诊断原因提示
+    private func checkStallDiagnosis(_ now: TimeInterval) {
+        guard phase == .locked || phase == .switching || phase == .searching || phase == .lost else { return }
+        let silent = lastMatchAt > 0 ? now - lastMatchAt : 0
+        guard levelDb > -45, silent > 5.0, now - lastStallNoticeAt > 30 else { return }
+        lastStallNoticeAt = now
+        let posAge = enginePosStamp > 0 ? now - enginePosStamp : -1
+        let why: String
+        if phase == .lost || phase == .searching {
+            why = "引擎未锁定（票数 \(votes)/9，置信 \(String(format: "%.2f", confidence))）"
+        } else if posAge > 2.0 {
+            why = "引擎位置停止推进（\(String(format: "%.1f", posAge))s 未更新）"
+        } else {
+            why = "引擎已锁定但无新内容命中"
+        }
+        stallNotice = "字幕已 \(Int(silent))s 未更新：" + why
+            + " | level=\(String(format: "%.1f", levelDb)) phase=\(phase) stream=\(streamingActive) conn=\(streamConnected) retry=\(streamRetries)"
+    }
+
     private func tick() {
+        checkStallDiagnosis(ProcessInfo.processInfo.systemUptime)
         guard phase == .locked || phase == .switching else { return }
         let now = ProcessInfo.processInfo.systemUptime
         if enginePosStamp == 0 { enginePosStamp = now }

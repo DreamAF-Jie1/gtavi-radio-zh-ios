@@ -155,10 +155,10 @@ struct DebugView: View {
             }
             GridRow {
                 metric("警情字段", "\(model.hudRows.count) 项")
-                metric("输入源", model.inputName + " · " + model.inputDescription)
+                metric("输入源", model.sourceDisplay)
             }
             GridRow {
-                metric("输入源", model.inputName + " · " + model.inputDescription)
+                metric("输入源", model.sourceDisplay)
                 metric("采音", "\(model.effChannels)/\(model.physChannels) ch")
             }
         }

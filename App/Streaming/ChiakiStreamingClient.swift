@@ -174,7 +174,7 @@ final class ChiakiStreamingClient: StreamingAudioSource {
 
     /// 引擎重建后重新挂接音频流
     static func setEngine(_ handle: OpaquePointer?) {
-        gs_chiaki_set_engine(handle)
+        gs_chiaki_set_engine(handle.map { UnsafeMutableRawPointer($0) })
     }
 
     /// 解码后 PCM 的 RMS dBFS（判断串流音频本身是否静音）

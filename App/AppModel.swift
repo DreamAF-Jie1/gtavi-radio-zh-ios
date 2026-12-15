@@ -132,16 +132,7 @@ final class AppModel: ObservableObject {
         guard streamingActive else { return }
 
         // 意外断开：最多自动重连 2 次
-        if streamRetries < 2, let host = lastStreamHost, !savedRegistKey.isEmpty {
-            streamRetries += 1
-            streamingLog = "\(message) · 2 秒后重连（第 \(streamRetries) 次）"
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
-                guard let self, self.streamingActive else { return }
-                self.reconnectStreaming(host: host)
-            }
-            return
-        }
-        stopStreaming()
+        autoReconnectStream(message)
     }
 
     /// 串流断线/卡帧：自动重连，重试多次仍失败才回退麦克风
@@ -1072,8 +1063,7 @@ final class AppModel: ObservableObject {
             if !self.streamConnected {
                 if self.streamConnectAt > 0,
                    ProcessInfo.processInfo.systemUptime - self.streamConnectAt > 30 {
-                    self.streamingLog = "串流 30 秒未收到音频，已断开并回退麦克风"
-                    self.stopStreaming()
+                    self.autoReconnectStream("connect timeout 30s")
                 }
                 return
             }

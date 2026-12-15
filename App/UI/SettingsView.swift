@@ -452,7 +452,11 @@ struct SettingsView: View {
                         }
                     }
                     .buttonStyle(.bordered)
-                    Button(model.streamingActive ? "断开" : "连接") {
+                if !model.engineReady {
+                    Text("引擎载入中…（首次安装需要几秒，载入完成后再连接）")
+                        .font(.caption2).foregroundStyle(.orange)
+                }
+                                    Button(model.streamingActive ? "断开" : "连接") {
                         if model.streamingActive {
                             model.stopStreaming()
                         } else if !model.savedHostAddress.isEmpty {
@@ -463,7 +467,7 @@ struct SettingsView: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(model.savedHostAddress.isEmpty && model.discoveredHosts.isEmpty && !model.streamingActive)
+                    .disabled((model.savedHostAddress.isEmpty && model.discoveredHosts.isEmpty && !model.streamingActive) || (!model.streamingActive && !model.engineReady))
                 }
                 TextField("PSN Account-ID（base64）或在线 ID", text: Binding(
                     get: { model.savedPsnId },

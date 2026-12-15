@@ -137,7 +137,7 @@ struct DebugView: View {
                     }
                     .buttonStyle(.bordered)
                 }
-                Text(sessionLog.isEmpty ? "未连接" : sessionLog)
+                Text(model.streamingActive ? "已连接到 PS5（串流中）" : "未连接")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 let stats = ChiakiStreamingClient.audioStats()

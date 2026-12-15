@@ -108,6 +108,8 @@ final class AppModel: ObservableObject {
     @Published var discoveredHosts: [DiscoveredHost] = []
     @Published var discovering = false
     @Published var streamingActive = false
+    /// 引擎是否就绪（装好后首次需等库加载完再开放串流）
+    @Published var engineReady = false
     /// 字幕长时间无命中时自动弹出的诊断提示
     @Published var stallNotice = ""
     @Published var savedRegistKey = UserDefaults.standard.string(forKey: "gs.registKey") ?? ""
@@ -352,6 +354,8 @@ final class AppModel: ObservableObject {
             phase = .searching
             statusText = "监听中"
             startTimers()
+            engineReady = true
+            if streamingActive { ChiakiStreamingClient.setEngine(core.sessionHandle) }
         } catch {
             phase = .error
             self.statusText = "音频恢复失败（\((error as NSError).code)）"
@@ -1026,6 +1030,7 @@ final class AppModel: ObservableObject {
     /// 开始串流（手动地址：Tailscale 子网路由 / 手动填 IP 时使用）
     func startStreaming(address: String, ps5: Bool, registKey: String,
                         onEvent: @escaping (String) -> Void) {
+        guard engineReady else { streamingLog = "引擎载入中，请稍候…"; return }
         stopCaptureForStreaming()
         applyStreamProfile()
         savedHostAddress = address

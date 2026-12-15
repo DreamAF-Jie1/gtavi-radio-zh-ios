@@ -171,4 +171,9 @@ final class ChiakiStreamingClient: StreamingAudioSource {
         gs_chiaki_push_stats(&ok, &skip, &ptr)
         return (ok, skip, ptr)
     }
+
+    /// 引擎重建后重新挂接音频流
+    static func setEngine(_ handle: OpaquePointer?) {
+        gs_chiaki_set_engine(handle)
+    }
 }

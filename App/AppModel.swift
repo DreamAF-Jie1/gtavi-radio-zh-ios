@@ -279,7 +279,7 @@ final class AppModel: ObservableObject {
         phase = .loading
         statusText = "请求麦克风权限…"
 
-        AVAudioApplication.requestRecordPermission { [weak self] granted in
+        AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
             DispatchQueue.main.async {
                 guard let self else { return }
                 if granted {

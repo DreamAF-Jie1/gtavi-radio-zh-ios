@@ -211,6 +211,9 @@ final class AppModel: ObservableObject {
     private var monoPos: Double = 0
     private var currentLib = -1
     private var currentTrack = -1
+    private var pendingLib = -1
+    private var pendingTrack = -1
+    private var pendingSwitchAt: TimeInterval = 0
     private var cueToken = 0
 
     // 前景 NPC 轨
@@ -504,11 +507,36 @@ final class AppModel: ObservableObject {
             enginePosStamp = ProcessInfo.processInfo.systemUptime
             if mainTrack > 0 {
                 if mainLib != currentLib || mainTrack != currentTrack {
-                    currentLib = mainLib
-                    currentTrack = mainTrack
-                    loadCues(lib: mainLib, track: mainTrack, pos: mainPos)
+                    let nowU = ProcessInfo.processInfo.systemUptime
+                    let newHasCue = trackHasCue(lib: mainLib, track: mainTrack, pos: mainPos)
+                    let curPos = lastPos + (nowU - lastStamp)
+                    let curHasCue = currentCueStillVisible(curPos)
+                    if !newHasCue && curHasCue {
+                        // 新锁定的轨没字幕、旧轨字幕还在：先不切（防止歌词闪一下就消失）
+                        if pendingLib != mainLib || pendingTrack != mainTrack {
+                            pendingLib = mainLib
+                            pendingTrack = mainTrack
+                            pendingSwitchAt = nowU
+                        } else if nowU - pendingSwitchAt > 1.5 {
+                            currentLib = mainLib
+                            currentTrack = mainTrack
+                            loadCues(lib: mainLib, track: mainTrack, pos: mainPos)
+                            pendingLib = -1
+                            pendingTrack = -1
+                        }
+                    } else {
+                        currentLib = mainLib
+                        currentTrack = mainTrack
+                        loadCues(lib: mainLib, track: mainTrack, pos: mainPos)
+                        pendingLib = -1
+                        pendingTrack = -1
+                    }
+                } else {
+                    pendingLib = -1
+                    pendingTrack = -1
                 }
-                if abs(mainPos - lastPos) > 1e-4 {
+                if mainLib == currentLib && mainTrack == currentTrack,
+                   abs(mainPos - lastPos) > 1e-4 {
                     lastPos = mainPos
                     lastStamp = ProcessInfo.processInfo.systemUptime
                 }
@@ -1311,4 +1339,16 @@ final class AppModel: ObservableObject {
         }
         return candidate
     }
-}
+}    private func trackHasCue(lib: Int, track: Int, pos: Double) -> Bool {
+        guard let store = core.store(at: lib) else { return false }
+        let list = store.cues(n: track)
+        return Self.cueAt(list, pos: pos) != nil
+    }
+
+    private func currentCueStillVisible(_ posNow: Double) -> Bool {
+        guard activeIndex >= 0, activeIndex < cues.count else { return false }
+        let cue = cues[activeIndex]
+        return posNow < cue.end + 0.5
+    }
+
+

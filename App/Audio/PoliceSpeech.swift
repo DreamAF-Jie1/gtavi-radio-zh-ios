@@ -234,7 +234,7 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
         ttsEngineStarted = false
     }
 
-    /// 串流/麦克风切换会改 AVAudioSession 类别，引擎可能被停掉 → 重置后下次朗读重建
+    /// 串流/麦克风切换会改 AVAudioSession 类别，引擎可能被系统停掉 → 重置后下次朗读重建
     func resetAudioEngine() {
         ttsToken += 1
         ttsCollected = []

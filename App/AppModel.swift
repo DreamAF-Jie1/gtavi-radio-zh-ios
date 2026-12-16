@@ -399,17 +399,11 @@ final class AppModel: ObservableObject {
 
     func applySettings() {
         var cfg = EngineConfig()
-        if streamingActive {
-            cfg.silenceDb = -65
-            cfg.minVotes = settings.effectiveMinVotes
-            cfg.margin = settings.effectiveMargin
-            cfg.micGain = 1.0
-        } else {
-            cfg.silenceDb = settings.silenceDb
-            cfg.minVotes = settings.effectiveMinVotes
-            cfg.margin = settings.effectiveMargin
-            cfg.micGain = capture.isWiredInput ? min(settings.micGain, 1.0) : settings.micGain
-        }
+        cfg.silenceDb = settings.silenceDb
+        cfg.minVotes = settings.effectiveMinVotes
+        cfg.margin = settings.effectiveMargin
+        // 数字/有线输入已经有满幅电平，再乘增益只会削顶
+        cfg.micGain = capture.isWiredInput ? min(settings.micGain, 1.0) : settings.micGain
         cfg.sensitivity = settings.engineSensitivity
         cfg.micPolicy = 0
         core.configure(cfg)
@@ -518,8 +512,18 @@ final class AppModel: ObservableObject {
                     let curPos = lastPos + (nowU - lastStamp)
                     let curHasCue = currentCueStillVisible(curPos)
                     if !newHasCue && curHasCue {
-                        // 新锁定的轨没字幕，而旧轨还有字幕/待播 cue：保持旧轨，
-                        // 直到旧轨 cue 播完或新轨出现 cue（口播/歌词）
+                        // 新锁定的轨没字幕、旧轨字幕还在：先不切（防止歌词闪一下就消失）
+                        if pendingLib != mainLib || pendingTrack != mainTrack {
+                            pendingLib = mainLib
+                            pendingTrack = mainTrack
+                            pendingSwitchAt = nowU
+                        } else if nowU - pendingSwitchAt > 1.5 {
+                            currentLib = mainLib
+                            currentTrack = mainTrack
+                            loadCues(lib: mainLib, track: mainTrack, pos: mainPos)
+                            pendingLib = -1
+                            pendingTrack = -1
+                        }
                     } else {
                         currentLib = mainLib
                         currentTrack = mainTrack
@@ -584,9 +588,9 @@ final class AppModel: ObservableObject {
     }
 
     private func currentCueStillVisible(_ posNow: Double) -> Bool {
-        // 当前轨还有没播完的 cue（含后面的句子）→ 不要因新轨无 cue 而切走
-        guard let last = cues.last else { return false }
-        return posNow < last.end + 0.5
+        guard activeIndex >= 0, activeIndex < cues.count else { return false }
+        let cue = cues[activeIndex]
+        return posNow < cue.end + 0.5
     }
 
     private func loadCues(lib: Int, track: Int, pos: Double) {
@@ -1207,9 +1211,15 @@ final class AppModel: ObservableObject {
 
     /// 串流专用参数（对齐 Veyra 的数字音频配置）：不放大、静音阈值 -65、9 票 / 1.55
     private func applyStreamProfile() {
-        applySettings()
-        NSLog("[gs] stream profile applied (gain=1.0 silence=-65 votes=%.0f margin=%.2f)",
-              Double(settings.effectiveMinVotes), settings.effectiveMargin)
+        var cfg = EngineConfig()
+        cfg.silenceDb = -65
+        cfg.minVotes = 9
+        cfg.margin = 1.55
+        cfg.micGain = 1.0          // 串流是满幅信号，不能再放大
+        cfg.sensitivity = settings.engineSensitivity
+        cfg.micPolicy = 0
+        core.configure(cfg)
+        NSLog("[gs] stream profile applied (gain=1.0 silence=-65 votes=9 margin=1.55)")
     }
 
     private func stopCaptureForStreaming() {

@@ -79,8 +79,8 @@ struct Settings: Codable, Equatable {
     var sensitivity: Int = 1
     /// 打开后用下面的手动值覆盖预设
     var useCustomTuning: Bool = false
-    var customMinVotes: Double = 7
-    var customMargin: Double = 1.40
+    var customMinVotes: Double = 8
+    var customMargin: Double = 1.45
     var customIntervalMs: Double = 350
 
     var syncOffsetMs: Double = 0
@@ -99,7 +99,7 @@ struct Settings: Codable, Equatable {
     static let presets: [SensitivityProfile] = [
         // engine, minVotes, margin, intervalMs
         SensitivityProfile(engine: 2, minVotes: 6,  margin: 1.30, intervalMs: 300),
-        SensitivityProfile(engine: 2, minVotes: 7,  margin: 1.40, intervalMs: 350),
+        SensitivityProfile(engine: 2, minVotes: 8,  margin: 1.45, intervalMs: 350),
         SensitivityProfile(engine: 1, minVotes: 9,  margin: 1.55, intervalMs: 450),
         SensitivityProfile(engine: 0, minVotes: 10, margin: 1.70, intervalMs: 550),
         SensitivityProfile(engine: 0, minVotes: 12, margin: 1.90, intervalMs: 700),

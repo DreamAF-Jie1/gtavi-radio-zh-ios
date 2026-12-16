@@ -141,20 +141,21 @@ struct SettingsView: View {
                     .buttonStyle(.bordered)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
+                            Text("朗读音量（倍率）")
+                            Spacer()
+                            Text(String(format: "%.2f", model.settings.speechVolume))
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(value: Binding(
+                            get: { model.settings.speechVolume },
+                            set: { model.settings.speechVolume = $0; model.applySettings() }
+                        ), in: 1.0...2.5, step: 0.1)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
                             Text("语速")
                             Spacer()
-VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("朗读音量（倍率）").font(.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Text(String(format: "%.2f", model.settings.speechVolume)).font(.caption2).foregroundStyle(.secondary)
-                    }
-                    Slider(value: Binding(
-                        get: { model.settings.speechVolume },
-                        set: { model.settings.speechVolume = $0; model.applySettings() }
-                    ), in: 1.0...2.5, step: 0.1)
-                }
-                                                            Text(String(format: "%.2f", model.settings.speechRate))
+                            Text(String(format: "%.2f", model.settings.speechRate))
                                 .foregroundStyle(.secondary)
                         }
                         Slider(value: Binding(

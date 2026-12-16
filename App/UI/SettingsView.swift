@@ -279,6 +279,27 @@ struct SettingsView: View {
                     model.settings.customIntervalMs = preset.intervalMs
                 }
             }
+            Text("串流模式专用（默认 7 票 / 1.40）")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("串流命中票数下限")
+                    Spacer()
+                    Text("\(Int(model.settings.streamMinVotes)) 票")
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $model.settings.streamMinVotes, in: 3...15, step: 1)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("串流判断余量")
+                    Spacer()
+                    Text(String(format: "%.2f", model.settings.streamMargin))
+                        .foregroundStyle(.secondary)
+                }
+                Slider(value: $model.settings.streamMargin, in: 1.10...2.20, step: 0.05)
+            }
         }
     }
 

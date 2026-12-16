@@ -399,11 +399,17 @@ final class AppModel: ObservableObject {
 
     func applySettings() {
         var cfg = EngineConfig()
-        cfg.silenceDb = settings.silenceDb
-        cfg.minVotes = settings.effectiveMinVotes
-        cfg.margin = settings.effectiveMargin
-        // 数字/有线输入已经有满幅电平，再乘增益只会削顶
-        cfg.micGain = capture.isWiredInput ? min(settings.micGain, 1.0) : settings.micGain
+        if streamingActive {
+            cfg.silenceDb = -65
+            cfg.minVotes = Int32(settings.streamMinVotes.rounded())
+            cfg.margin = settings.streamMargin
+            cfg.micGain = 1.0
+        } else {
+            cfg.silenceDb = settings.silenceDb
+            cfg.minVotes = settings.effectiveMinVotes
+            cfg.margin = settings.effectiveMargin
+            cfg.micGain = capture.isWiredInput ? min(settings.micGain, 1.0) : settings.micGain
+        }
         cfg.sensitivity = settings.engineSensitivity
         cfg.micPolicy = 0
         core.configure(cfg)
@@ -1201,15 +1207,9 @@ final class AppModel: ObservableObject {
 
     /// 串流专用参数（对齐 Veyra 的数字音频配置）：不放大、静音阈值 -65、9 票 / 1.55
     private func applyStreamProfile() {
-        var cfg = EngineConfig()
-        cfg.silenceDb = -65
-        cfg.minVotes = 9
-        cfg.margin = 1.55
-        cfg.micGain = 1.0          // 串流是满幅信号，不能再放大
-        cfg.sensitivity = settings.engineSensitivity
-        cfg.micPolicy = 0
-        core.configure(cfg)
-        NSLog("[gs] stream profile applied (gain=1.0 silence=-65 votes=9 margin=1.55)")
+        applySettings()
+        NSLog("[gs] stream profile applied (gain=1.0 silence=-65 votes=%.0f margin=%.2f)",
+              settings.streamMinVotes, settings.streamMargin)
     }
 
     private func stopCaptureForStreaming() {

@@ -1236,6 +1236,7 @@ final class AppModel: ObservableObject {
     }
 
     private func resumeCaptureAfterStreaming() {
+        PoliceSpeech.shared.resetAudioEngine()
         applySettings()   // 恢复麦克风参数（含用户自定义增益）
         streamWatchdog?.invalidate()
         streamWatchdog = nil

@@ -512,18 +512,8 @@ final class AppModel: ObservableObject {
                     let curPos = lastPos + (nowU - lastStamp)
                     let curHasCue = currentCueStillVisible(curPos)
                     if !newHasCue && curHasCue {
-                        // 新锁定的轨没字幕、旧轨字幕还在：先不切（防止歌词闪一下就消失）
-                        if pendingLib != mainLib || pendingTrack != mainTrack {
-                            pendingLib = mainLib
-                            pendingTrack = mainTrack
-                            pendingSwitchAt = nowU
-                        } else if nowU - pendingSwitchAt > 0.5 {
-                            currentLib = mainLib
-                            currentTrack = mainTrack
-                            loadCues(lib: mainLib, track: mainTrack, pos: mainPos)
-                            pendingLib = -1
-                            pendingTrack = -1
-                        }
+                        // 新锁定的轨没字幕，而旧轨还有字幕/待播 cue：保持旧轨，
+                        // 直到旧轨 cue 播完或新轨出现 cue（口播/歌词）
                     } else {
                         currentLib = mainLib
                         currentTrack = mainTrack
@@ -588,9 +578,9 @@ final class AppModel: ObservableObject {
     }
 
     private func currentCueStillVisible(_ posNow: Double) -> Bool {
-        guard activeIndex >= 0, activeIndex < cues.count else { return false }
-        let cue = cues[activeIndex]
-        return posNow < cue.end + 0.5
+        // 当前轨还有没播完的 cue（含后面的句子）→ 不要因新轨无 cue 而切走
+        guard let last = cues.last else { return false }
+        return posNow < last.end + 0.5
     }
 
     private func loadCues(lib: Int, track: Int, pos: Double) {

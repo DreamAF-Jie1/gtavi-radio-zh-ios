@@ -581,6 +581,18 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func trackHasCue(lib: Int, track: Int, pos: Double) -> Bool {
+        guard let store = core.store(at: lib) else { return false }
+        let list = store.cues(n: track)
+        return Self.cueAt(list, pos: pos) != nil
+    }
+
+    private func currentCueStillVisible(_ posNow: Double) -> Bool {
+        guard activeIndex >= 0, activeIndex < cues.count else { return false }
+        let cue = cues[activeIndex]
+        return posNow < cue.end + 0.5
+    }
+
     private func loadCues(lib: Int, track: Int, pos: Double) {
         cueToken += 1
         let token = cueToken
@@ -1339,16 +1351,5 @@ final class AppModel: ObservableObject {
         }
         return candidate
     }
-}    private func trackHasCue(lib: Int, track: Int, pos: Double) -> Bool {
-        guard let store = core.store(at: lib) else { return false }
-        let list = store.cues(n: track)
-        return Self.cueAt(list, pos: pos) != nil
-    }
-
-    private func currentCueStillVisible(_ posNow: Double) -> Bool {
-        guard activeIndex >= 0, activeIndex < cues.count else { return false }
-        let cue = cues[activeIndex]
-        return posNow < cue.end + 0.5
-    }
-
+}
 

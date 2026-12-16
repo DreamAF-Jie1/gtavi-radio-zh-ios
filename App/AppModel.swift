@@ -401,8 +401,8 @@ final class AppModel: ObservableObject {
         var cfg = EngineConfig()
         if streamingActive {
             cfg.silenceDb = -65
-            cfg.minVotes = Int32(settings.streamMinVotes.rounded())
-            cfg.margin = settings.streamMargin
+            cfg.minVotes = settings.effectiveMinVotes
+            cfg.margin = settings.effectiveMargin
             cfg.micGain = 1.0
         } else {
             cfg.silenceDb = settings.silenceDb
@@ -1209,7 +1209,7 @@ final class AppModel: ObservableObject {
     private func applyStreamProfile() {
         applySettings()
         NSLog("[gs] stream profile applied (gain=1.0 silence=-65 votes=%.0f margin=%.2f)",
-              settings.streamMinVotes, settings.streamMargin)
+              Double(settings.effectiveMinVotes), settings.effectiveMargin)
     }
 
     private func stopCaptureForStreaming() {

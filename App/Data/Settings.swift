@@ -79,11 +79,8 @@ struct Settings: Codable, Equatable {
     var sensitivity: Int = 1
     /// 打开后用下面的手动值覆盖预设
     var useCustomTuning: Bool = false
-    var customMinVotes: Double = 8
-    /// 串流模式专用票数/余量（默认 7 / 1.40）
-    var streamMinVotes: Double = 7
-    var streamMargin: Double = 1.40
-    var customMargin: Double = 1.45
+    var customMinVotes: Double = 7
+    var customMargin: Double = 1.40
     var customIntervalMs: Double = 350
 
     var syncOffsetMs: Double = 0
@@ -102,7 +99,7 @@ struct Settings: Codable, Equatable {
     static let presets: [SensitivityProfile] = [
         // engine, minVotes, margin, intervalMs
         SensitivityProfile(engine: 2, minVotes: 6,  margin: 1.30, intervalMs: 300),
-        SensitivityProfile(engine: 2, minVotes: 8,  margin: 1.45, intervalMs: 350),
+        SensitivityProfile(engine: 2, minVotes: 7,  margin: 1.40, intervalMs: 350),
         SensitivityProfile(engine: 1, minVotes: 9,  margin: 1.55, intervalMs: 450),
         SensitivityProfile(engine: 0, minVotes: 10, margin: 1.70, intervalMs: 550),
         SensitivityProfile(engine: 0, minVotes: 12, margin: 1.90, intervalMs: 700),
@@ -133,7 +130,6 @@ struct Settings: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechVolume, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
-        case streamMinVotes, streamMargin
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings
     }
@@ -165,8 +161,6 @@ struct Settings: Codable, Equatable {
         customMinVotes = try container.decodeIfPresent(Double.self, forKey: .customMinVotes) ?? defaults.customMinVotes
         customMargin = try container.decodeIfPresent(Double.self, forKey: .customMargin) ?? defaults.customMargin
         customIntervalMs = try container.decodeIfPresent(Double.self, forKey: .customIntervalMs) ?? defaults.customIntervalMs
-        streamMinVotes = try container.decodeIfPresent(Double.self, forKey: .streamMinVotes) ?? defaults.streamMinVotes
-        streamMargin = try container.decodeIfPresent(Double.self, forKey: .streamMargin) ?? defaults.streamMargin
         syncOffsetMs = try container.decodeIfPresent(Double.self, forKey: .syncOffsetMs) ?? defaults.syncOffsetMs
         enableRadio = try container.decodeIfPresent(Bool.self, forKey: .enableRadio) ?? defaults.enableRadio
         enableMusic = try container.decodeIfPresent(Bool.self, forKey: .enableMusic) ?? defaults.enableMusic

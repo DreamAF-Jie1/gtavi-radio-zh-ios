@@ -32,11 +32,11 @@ struct MarqueeText: View {
                 containerWidth = geo.size.width
                 restartAnimation(token: animationToken)
             }
-            .onChange(of: geo.size.width) { _, newValue in
+            .onChange(of: geo.size.width) { newValue in
                 containerWidth = newValue
                 restartAnimation(token: UUID())
             }
-            .onChange(of: text) { _, _ in
+            .onChange(of: text) { _ in
                 restartAnimation(token: UUID())
             }
         }
@@ -54,7 +54,7 @@ struct MarqueeText: View {
                 GeometryReader { g in
                     Color.clear
                         .onAppear { textWidth = g.size.width }
-                        .onChange(of: text) { _, _ in textWidth = g.size.width }
+                        .onChange(of: text) { _ in textWidth = g.size.width }
                 }
             )
     }

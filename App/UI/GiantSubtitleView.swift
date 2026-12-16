@@ -85,7 +85,7 @@ struct GiantSubtitleView: View {
                     .padding(.top, 6)
             }
         }
-        .onChange(of: model.radioTrack) { _, _ in
+        .onChange(of: model.radioTrack) { _ in
             showRadioPrefix = true
             Task {
                 try? await Task.sleep(nanoseconds: 2_500_000_000)

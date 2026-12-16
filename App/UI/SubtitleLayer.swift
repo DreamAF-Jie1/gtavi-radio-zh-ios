@@ -46,7 +46,7 @@ struct SubtitleLayer: View {
                 .padding(.vertical, size.height * 0.40)
                 .offset(y: CGFloat(model.settings.verticalOffset))
             }
-            .onChange(of: model.activeIndex) { _, newValue in
+            .onChange(of: model.activeIndex) { newValue in
                 guard newValue >= 0, !userScrolling else { return }
                 withAnimation(.easeInOut(duration: 0.32)) {
                     proxy.scrollTo(newValue, anchor: .center)

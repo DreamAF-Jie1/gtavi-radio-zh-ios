@@ -64,6 +64,8 @@ struct Settings: Codable, Equatable {
     var speechNpc = false
     var speechVoiceID = ""
     var speechRate: Double = 0.5
+    /// 朗读软件增益（1.0-2.5）
+    var speechVolume: Double = 1.6
     /// 麦克风模式下用户确认已戴耳机（强制允许朗读）
     var speechForceMic = false
 
@@ -147,6 +149,7 @@ struct Settings: Codable, Equatable {
         policeSpeech = try container.decodeIfPresent(Bool.self, forKey: .policeSpeech) ?? defaults.policeSpeech
         speechVoiceID = try container.decodeIfPresent(String.self, forKey: .speechVoiceID) ?? defaults.speechVoiceID
         speechRate = try container.decodeIfPresent(Double.self, forKey: .speechRate) ?? defaults.speechRate
+        speechVolume = try container.decodeIfPresent(Double.self, forKey: .speechVolume) ?? defaults.speechVolume
         speechForceMic = try container.decodeIfPresent(Bool.self, forKey: .speechForceMic) ?? defaults.speechForceMic
         speechRadio = try container.decodeIfPresent(Bool.self, forKey: .speechRadio) ?? defaults.speechRadio
         speechNpc = try container.decodeIfPresent(Bool.self, forKey: .speechNpc) ?? defaults.speechNpc

@@ -410,6 +410,7 @@ final class AppModel: ObservableObject {
         PoliceSpeech.shared.enabledNpc = settings.speechNpc
         PoliceSpeech.shared.voiceID = settings.speechVoiceID
         PoliceSpeech.shared.rate = Float(settings.speechRate)
+        PoliceSpeech.shared.gain = Float(settings.speechVolume)
         inputName = capture.inputName
     }
 

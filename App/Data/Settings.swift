@@ -126,7 +126,7 @@ struct Settings: Codable, Equatable {
     // MARK: - 兼容旧版本存储（新字段缺省时不能整份丢弃）
 
     enum CodingKeys: String, CodingKey {
-        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechForceMic, micGain, silenceDb
+        case language, fontSize, verticalOffset, layout, fontScale, policeRetentionSec, engineMode, hudBarEnabled, policeSpeech, speechRadio, speechNpc, speechVoiceID, speechRate, speechVolume, speechForceMic, micGain, silenceDb
         case sensitivity, useCustomTuning, customMinVotes, customMargin, customIntervalMs
         case syncOffsetMs, enableRadio, enableMusic, enableNpc, enablePolice
         case showDebugInSettings

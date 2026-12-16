@@ -143,7 +143,11 @@ struct SettingsView: View {
                         HStack {
                             Text("语速")
                             Spacer()
-                            Text(String(format: "%.2f", model.settings.speechRate))
+                sliderRow("朗读音量（倍率）", value: Binding(
+                    get: { model.settings.speechVolume },
+                    set: { model.settings.speechVolume = $0; model.applySettings() }
+                ), range: 1.0...2.5)
+                                            Text(String(format: "%.2f", model.settings.speechRate))
                                 .foregroundStyle(.secondary)
                         }
                         Slider(value: Binding(

@@ -12,6 +12,13 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     private let synth = AVSpeechSynthesizer()
+    private let ttsEngine = AVAudioEngine()
+    private let ttsPlayer = AVAudioPlayerNode()
+    private var ttsCollected: [AVAudioPCMBuffer] = []
+    private var ttsEngineStarted = false
+    private var ttsToken = 0
+    /// 朗读软件增益（1.0–2.5），对合成 PCM 直接放大并限幅
+    var gain: Float = 1.6
     private var currentChannel: Channel?
     private var pending: [(text: String, channel: Channel)] = []
     private var lastBody = ""
@@ -191,12 +198,68 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
         utterance.rate = rate
         utterance.pitchMultiplier = 1.0
         currentChannel = channel
-        synth.speak(utterance)
         spokenCount += 1
+
+        ttsCollected = []
+        ttsToken += 1
+        let token = ttsToken
+        synth.write(utterance) { [weak self] buffer in
+            guard let self, token == self.ttsToken, let pcm = buffer as? AVAudioPCMBuffer else { return }
+            if pcm.frameLength == 0 {
+                DispatchQueue.main.async { self.playCollected(token: token) }
+            } else {
+                self.ttsCollected.append(pcm)
+            }
+        }
+    }
+
+    /// 播放 write 收集到的 PCM（先按 gain 放大并限幅）
+    private func playCollected(token: Int) {
+        guard token == ttsToken, let first = ttsCollected.first else { finishCurrent(); return }
+        if !ttsEngineStarted {
+            ttsEngine.attach(ttsPlayer)
+            ttsEngine.connect(ttsPlayer, to: ttsEngine.mainMixerNode, format: first.format)
+            do { try ttsEngine.start(); ttsEngineStarted = true } catch { finishCurrent(); return }
+        }
+        let g = gain
+        for b in ttsCollected {
+            if let data = b.floatChannelData {
+                let ch = Int(b.format.channelCount)
+                let n = Int(b.frameLength)
+                for c in 0..<ch {
+                    let p = data[c]
+                    for i in 0..<n {
+                        p[i] = max(-1.0, min(1.0, p[i] * g))
+                    }
+                }
+            }
+        }
+        for (idx, b) in ttsCollected.enumerated() {
+            if idx == ttsCollected.count - 1 {
+                ttsPlayer.scheduleBuffer(b, completionHandler: { [weak self] in
+                    DispatchQueue.main.async { self?.finishCurrent() }
+                })
+            } else {
+                ttsPlayer.scheduleBuffer(b)
+            }
+        }
+        ttsPlayer.play()
+    }
+
+    private func finishCurrent() {
+        onFinish?()
+        currentChannel = nil
+        if !pending.isEmpty {
+            let next = pending.removeFirst()
+            start(next.text, channel: next.channel)
+        }
     }
 
     func stop() {
         pending.removeAll()
+        ttsToken += 1
+        ttsCollected = []
+        ttsPlayer.stop()
         if synth.isSpeaking {
             synth.stopSpeaking(at: .immediate)
         }

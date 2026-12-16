@@ -517,7 +517,7 @@ final class AppModel: ObservableObject {
                             pendingLib = mainLib
                             pendingTrack = mainTrack
                             pendingSwitchAt = nowU
-                        } else if nowU - pendingSwitchAt > 1.5 {
+                        } else if nowU - pendingSwitchAt > 0.5 {
                             currentLib = mainLib
                             currentTrack = mainTrack
                             loadCues(lib: mainLib, track: mainTrack, pos: mainPos)
@@ -1229,6 +1229,7 @@ final class AppModel: ObservableObject {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true)
+        PoliceSpeech.shared.resetAudioEngine()
         streamingActive = true
         lastStreamFrames = 0
         startStreamWatchdog()

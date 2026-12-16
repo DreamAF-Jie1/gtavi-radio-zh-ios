@@ -226,8 +226,31 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     /// 播放 write 收集到的 PCM（先按 gain 放大并限幅）
+    private func detachTTSPlayer() {
+        if ttsEngine.attachedNodes.contains(ttsPlayer) {
+            ttsEngine.disconnectNodeOutput(ttsPlayer)
+            ttsEngine.detach(ttsPlayer)
+        }
+        ttsEngineStarted = false
+    }
+
+    /// 串流/麦克风切换会改 AVAudioSession 类别，引擎可能被停掉 → 重置后下次朗读重建
+    func resetAudioEngine() {
+        ttsToken += 1
+        ttsCollected = []
+        ttsPlayer.stop()
+        ttsEngine.stop()
+        detachTTSPlayer()
+        ttsFormat = nil
+        pending.removeAll()
+        currentChannel = nil
+    }
+
     private func ensureEngine(format: AVAudioFormat, token: Int) -> Bool {
-        if ttsEngineStarted { return true }
+        if ttsEngineStarted {
+            if ttsEngine.isRunning { return true }
+            detachTTSPlayer()
+        }
         let session = AVAudioSession.sharedInstance()
         try? session.setActive(true)
         ttsEngine.attach(ttsPlayer)

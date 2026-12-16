@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 下载并解出基础资源包（radio/music/npc，约 195 MB），放进 App 的 bundle 目录。
+# 下载并解出基础资源包（radio/music/npc，2026.12.7，约 141 MB），放进 App 的 bundle 目录。
 # 已存在则跳过（CI 上配合 actions/cache 用）。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/Resources/packs"
-ZIP_URL="https://github.com/cuicui-V5/gtavi-radio-zh-android/releases/download/packs-v1.0.0/base_packs.zip"
+ZIP_URL="https://github.com/nightdark-ui/gtavi-radio-zh-ios/releases/download/packs-2026.12.7/base_packs.zip"
 
 mkdir -p "$DEST"
 
@@ -18,7 +18,7 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "[fetch_packs] downloading base_packs.zip (~141 MiB) ..."
+echo "[fetch_packs] downloading base_packs.zip (~141 MiB, 2026.12.7) ..."
 curl -fL --retry 4 --retry-delay 3 --connect-timeout 20 -o "$TMP/base_packs.zip" "$ZIP_URL"
 ls -lh "$TMP/base_packs.zip"
 

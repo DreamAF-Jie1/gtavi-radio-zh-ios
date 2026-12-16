@@ -17,6 +17,7 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private var ttsCollected: [AVAudioPCMBuffer] = []
     private var ttsEngineStarted = false
     private var ttsToken = 0
+    private var ttsFormat: AVAudioFormat?
     /// 朗读软件增益（1.0–2.5），对合成 PCM 直接放大并限幅
     var gain: Float = 1.6
     private var currentChannel: Channel?
@@ -206,44 +207,61 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
         synth.write(utterance) { [weak self] buffer in
             guard let self, token == self.ttsToken, let pcm = buffer as? AVAudioPCMBuffer else { return }
             if pcm.frameLength == 0 {
-                DispatchQueue.main.async { self.playCollected(token: token) }
+                DispatchQueue.main.async { self.scheduleFinish(token: token) }
             } else {
-                self.ttsCollected.append(pcm)
+                DispatchQueue.main.async { self.scheduleChunk(pcm, token: token) }
             }
         }
     }
 
     /// 播放 write 收集到的 PCM（先按 gain 放大并限幅）
-    private func playCollected(token: Int) {
-        guard token == ttsToken, let first = ttsCollected.first else { finishCurrent(); return }
-        if !ttsEngineStarted {
-            ttsEngine.attach(ttsPlayer)
-            ttsEngine.connect(ttsPlayer, to: ttsEngine.mainMixerNode, format: first.format)
-            do { try ttsEngine.start(); ttsEngineStarted = true } catch { finishCurrent(); return }
+    private func ensureEngine(format: AVAudioFormat, token: Int) -> Bool {
+        if ttsEngineStarted { return true }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setActive(true)
+        ttsEngine.attach(ttsPlayer)
+        ttsEngine.connect(ttsPlayer, to: ttsEngine.mainMixerNode, format: format)
+        do {
+            try ttsEngine.start()
+            ttsEngineStarted = true
+            ttsPlayer.play()
+            return true
+        } catch {
+            NSLog("[gs] tts engine start failed: %@", error.localizedDescription)
+            return false
         }
-        let g = gain
-        for b in ttsCollected {
-            if let data = b.floatChannelData {
-                let ch = Int(b.format.channelCount)
-                let n = Int(b.frameLength)
-                for c in 0..<ch {
-                    let p = data[c]
-                    for i in 0..<n {
-                        p[i] = max(-1.0, min(1.0, p[i] * g))
-                    }
-                }
+    }
+
+    private func scheduleChunk(_ pcm: AVAudioPCMBuffer, token: Int) {
+        guard token == ttsToken else { return }
+        if let data = pcm.floatChannelData {
+            let g = gain
+            let ch = Int(pcm.format.channelCount)
+            let n = Int(pcm.frameLength)
+            for c in 0..<ch {
+                let p = data[c]
+                for i in 0..<n { p[i] = max(-1.0, min(1.0, p[i] * g)) }
             }
         }
-        for (idx, b) in ttsCollected.enumerated() {
-            if idx == ttsCollected.count - 1 {
-                ttsPlayer.scheduleBuffer(b, completionHandler: { [weak self] in
-                    DispatchQueue.main.async { self?.finishCurrent() }
-                })
-            } else {
-                ttsPlayer.scheduleBuffer(b)
+        ttsFormat = pcm.format
+        guard ensureEngine(format: pcm.format, token: token) else { finishCurrent(); return }
+        ttsPlayer.scheduleBuffer(pcm)
+        if !ttsPlayer.isPlaying { ttsPlayer.play() }
+    }
+
+    private func scheduleFinish(token: Int) {
+        guard token == ttsToken else { return }
+        guard let fmt = ttsFormat,
+              let tail = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: 1) else {
+            finishCurrent(); return
+        }
+        tail.frameLength = 1
+        ttsPlayer.scheduleBuffer(tail) { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, token == self.ttsToken else { return }
+                self.finishCurrent()
             }
         }
-        ttsPlayer.play()
     }
 
     private func finishCurrent() {

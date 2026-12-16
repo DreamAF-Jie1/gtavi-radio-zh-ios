@@ -18,6 +18,8 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
     private var ttsEngineStarted = false
     private var ttsToken = 0
     private var ttsFormat: AVAudioFormat?
+    private var ttsGotBuffer = false
+    private var ttsFallbackScheduled = false
     /// 朗读软件增益（1.0–2.5），对合成 PCM 直接放大并限幅
     var gain: Float = 1.6
     private var currentChannel: Channel?
@@ -202,8 +204,17 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
         spokenCount += 1
 
         ttsCollected = []
+        ttsGotBuffer = false
+        ttsFallbackScheduled = false
         ttsToken += 1
         let token = ttsToken
+        // 兜底：0.8 秒内 write() 一个 buffer 都没给 → 退回系统 synth.speak（保证有声）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self, token == self.ttsToken, !self.ttsGotBuffer, !self.ttsFallbackScheduled else { return }
+            self.ttsFallbackScheduled = true
+            NSLog("[gs] tts write timeout, fallback to synth.speak")
+            self.synth.speak(utterance)
+        }
         synth.write(utterance) { [weak self] buffer in
             guard let self, token == self.ttsToken, let pcm = buffer as? AVAudioPCMBuffer else { return }
             if pcm.frameLength == 0 {
@@ -234,6 +245,7 @@ final class PoliceSpeech: NSObject, AVSpeechSynthesizerDelegate {
 
     private func scheduleChunk(_ pcm: AVAudioPCMBuffer, token: Int) {
         guard token == ttsToken else { return }
+        ttsGotBuffer = true
         if let data = pcm.floatChannelData {
             let g = gain
             let ch = Int(pcm.format.channelCount)

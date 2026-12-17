@@ -27,20 +27,20 @@
         }
       },
       "version": "0.17.26",
-      "buildVersion": "20",
+      "buildVersion": "22",
       "versionDate": "2026-12-17T00:45:35Z",
-      "versionDescription": "### 本次更新\n- docs: 按实际功能修正 README 描述\n- docs: 突出功能特色并完善发布记录\n- chore(source): sync AltStore source with latest build\n- docs: 重写面向用户的 README\n- chore(source): sync AltStore source with latest build\n- fix(ci): retry transient GitHub API errors\n- chore(source): sync AltStore source with latest build\n- chore(source): sync AltStore source with latest build\n- fix(ci): check out one source tree for sync\n- fix(ci): sync source from the default branch\n- feat(ci): sync AltStore source after successful builds\n\n构建：`920a1502839899947c569ffbb36ce1153d12d03b`",
+      "versionDescription": "### 本次更新\n- docs: 同步源工作流说明并过滤发布噪声\n- docs: 按实际功能修正 README 描述\n- docs: 突出功能特色并完善发布记录\n- docs: 重写面向用户的 README\n- fix(ci): retry transient GitHub API errors\n- fix(ci): check out one source tree for sync\n- fix(ci): sync source from the default branch\n- feat(ci): sync AltStore source after successful builds\n\n\n构建：`218f2f286773e3e396f99e3fe2eb3750a157a7d4`",
       "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.26/GTA6RadioSubs-0.17.26-unsigned.ipa",
       "size": 222684192,
       "versions": [
         {
           "version": "0.17.26",
-          "buildVersion": "20",
+          "buildVersion": "22",
           "date": "2026-12-17T00:45:35Z",
-          "localizedDescription": "### 本次更新\n- docs: 按实际功能修正 README 描述\n- docs: 突出功能特色并完善发布记录\n- chore(source): sync AltStore source with latest build\n- docs: 重写面向用户的 README\n- chore(source): sync AltStore source with latest build\n- fix(ci): retry transient GitHub API errors\n- chore(source): sync AltStore source with latest build\n- chore(source): sync AltStore source with latest build\n- fix(ci): check out one source tree for sync\n- fix(ci): sync source from the default branch\n- feat(ci): sync AltStore source after successful builds\n\n构建：`920a1502839899947c569ffbb36ce1153d12d03b`",
+          "localizedDescription": "### 本次更新\n- docs: 同步源工作流说明并过滤发布噪声\n- docs: 按实际功能修正 README 描述\n- docs: 突出功能特色并完善发布记录\n- docs: 重写面向用户的 README\n- fix(ci): retry transient GitHub API errors\n- fix(ci): check out one source tree for sync\n- fix(ci): sync source from the default branch\n- feat(ci): sync AltStore source after successful builds\n\n\n构建：`218f2f286773e3e396f99e3fe2eb3750a157a7d4`",
           "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.26/GTA6RadioSubs-0.17.26-unsigned.ipa",
           "size": 222684192,
-          "sha256": "8044ed4948538dabca46f737c8a0331a9189a0e6dae2cf46fa02e68562fefb49",
+          "sha256": "0eb1b05b2fe9230bf8d851f12370fa362d3d06b074e1340d89929b7e6a34c500",
           "minOSVersion": "16.0"
         },
         {

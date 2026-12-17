@@ -46,11 +46,12 @@ jobs:
                 "| sha256:", app["versions"][0]["sha256"][:16] + "...")
           PY
 
-      - name: Commit and push updated AltStore source
+      - name: Commit and push updated source files
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.event.workflow_run.head_repository.default_branch || 'main' }}
         run: |
           # git diff 对未跟踪文件恒为空，首次生成时必须用 status 判断
+          # README 链接块只在仓库地址等内容实际变化时才会被脚本改写
           if git status --porcelain -- apps.json README.md | grep -q .; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -64,7 +65,7 @@ jobs:
               git reset --hard "origin/$DEFAULT_BRANCH"
               python3 scripts/update_altstore_source.py
               if ! git status --porcelain -- apps.json README.md | grep -q .; then
-                echo "apps.json and README.md are already up to date."
+                echo "source files are already up to date."
                 exit 0
               fi
               git add apps.json README.md
@@ -73,5 +74,5 @@ jobs:
             echo "Failed to push AltStore source after 3 attempts." >&2
             exit 1
           else
-            echo "apps.json and README.md are already up to date."
+            echo "source files are already up to date."
           fi

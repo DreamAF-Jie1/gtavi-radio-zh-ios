@@ -140,7 +140,7 @@ jobs:
 
           {
             echo "### 本次更新"
-            git log --no-merges --pretty=format:'- %s' "$RANGE"
+            git log --no-merges --pretty=format:'- %s' "$RANGE" | grep -v '^- chore(source): sync' || true
             echo
             echo
             printf '构建：`%s`\n' '${{ github.sha }}'

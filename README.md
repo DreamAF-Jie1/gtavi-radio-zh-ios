@@ -78,6 +78,7 @@
 ### 添加订阅源
 
 用 AltStore / SideStore / Feather 打开下面的链接添加源。安装时仍会要求你用自己的 Apple ID 签名。
+每次 iOS 构建成功并发布新版 IPA 后，`apps.json` 会自动同步；如果链接块内容没有变化，README 不会被重复改写。
 
 <!-- altstore-source:start -->
 [Add to AltStore](altstore://source?URL=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)

@@ -45,6 +45,33 @@ App/UI/*                       SwiftUI：歌词式滚动字幕 / 设置 / 调试
 
 ---
 
+## 〇、订阅自动更新源（推荐 · 支持 App 内一键升级）
+
+把本仓库的 Release 接入 AltStore / SideStore / Feather 的订阅源后，
+App 发布新版本时可在签名工具内直接升级，不需要再手动下载 IPA 重签。
+
+源里的链接块由脚本按当前仓库的 `owner/name` 自动维护；fork 后首次打包成功，
+或在仓库根目录运行一次 `python3 scripts/update_altstore_source.py`，链接就会切到你的仓库。
+
+<!-- altstore-source:start -->
+[Add to AltStore](altstore://source?URL=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)
+· [Add to SideStore](sidestore://source?url=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)
+· [Add to Feather](feather://source?url=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)
+· [AltDirect](https://altdirect.app/?url=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)
+
+源地址（兼容 AltStore / SideStore / Feather / ESign）：
+https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json
+
+手动重新生成：`python3 scripts/update_altstore_source.py`；本地 `origin` 需指向 GitHub 仓库，否则先设置 `GITHUB_REPOSITORY=lucaszhongsj/gtavi-radio-zh-ios`。
+<!-- altstore-source:end -->
+
+> 源文件 `apps.json` 只在本仓库 `iOS Build` 工作流成功打包并发布 IPA 后由
+> `.github/workflows/altstore-source.yml` 重新生成，不再使用定时任务；上面的链接块会
+> 按当前仓库自动更新，内含每个版本的 SHA-256 校验值与下载地址，历史版本最多保留 8 个。
+> `workflow_dispatch` 仅用于手动补同步，不会在没有成功构建时自动更新。
+
+---
+
 ## 一、把代码放进你的 GitHub 仓库
 
 本环境没有外网写权限，**无法替你 push**。在你自己电脑上（已装 Git 的话）：

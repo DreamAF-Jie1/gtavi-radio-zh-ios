@@ -14,6 +14,8 @@ import os
 import plistlib
 import re
 import subprocess
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -84,8 +86,23 @@ def http_get_bytes(url: str, timeout: int = 30) -> bytes:
     if token and ("api.github.com" in url or "github.com" in url):
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (403, 429, 500, 502, 503, 504) or attempt == 3:
+                raise
+            delay = 2 ** attempt
+            print(f"[WARN] HTTP {exc.code} for {url}; retrying in {delay}s", flush=True)
+            time.sleep(delay)
+        except (TimeoutError, ConnectionError):
+            if attempt == 3:
+                raise
+            delay = 2 ** attempt
+            print(f"[WARN] Network error for {url}; retrying in {delay}s", flush=True)
+            time.sleep(delay)
 
 
 def inspect_ipa_bytes(ipa_bytes: bytes) -> dict:

@@ -59,10 +59,9 @@ App 发布新版本时可在签名工具内直接升级，不需要再手动下�
 · [Add to Feather](feather://source?url=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)
 · [AltDirect](https://altdirect.app/?url=https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json)
 
-源地址（兼容 AltStore / SideStore / Feather / ESign）：
-https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json
-
-手动重新生成：`python3 scripts/update_altstore_source.py`；本地 `origin` 需指向 GitHub 仓库，否则先设置 `GITHUB_REPOSITORY=lucaszhongsj/gtavi-radio-zh-ios`。
+源地址：https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/apps.json
+手动重新生成：`python3 scripts/update_altstore_source.py`；本地 `origin` 需指向
+GitHub 仓库，否则先设置 `GITHUB_REPOSITORY=lucaszhongsj/gtavi-radio-zh-ios`。
 <!-- altstore-source:end -->
 
 > 源文件 `apps.json` 只在本仓库 `iOS Build` 工作流成功打包并发布 IPA 后由

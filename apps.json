@@ -1,0 +1,95 @@
+{
+  "name": "GTA6 字幕 · 自动更新源",
+  "identifier": "com.gtaviradio.subtitles.source",
+  "subtitle": "GTA6 电台字幕 iOS 版官方源 (AltStore / SideStore / Feather)",
+  "description": "GTA6 电台 / NPC / 警用电台双语字幕副屏（离线指纹识别，未签名 IPA）。每次 GitHub Release 发布自动同步，内含 SHA-256 校验。",
+  "iconURL": "https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+  "website": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios",
+  "tintColor": "#E89D28",
+  "featuredApps": [
+    "com.gtaviradio.subtitles.ios"
+  ],
+  "apps": [
+    {
+      "name": "GTA6 字幕",
+      "bundleIdentifier": "com.gtaviradio.subtitles.ios",
+      "developerName": "nightdark-ui",
+      "subtitle": "GTA6 电台 / NPC / 警用电台双语字幕副屏（离线识别）",
+      "localizedDescription": "GTA6 电台 / NPC / 警用电台双语字幕副屏：把 iPad / iPhone 摆在电视或音箱旁，\n用离线声学指纹识别实时显示游戏台词，不联网、不串流、不上传音频。\n\n• 离线识别：上游 C++20 指纹引擎原样编入，141 MiB 基础资源包内置\n• 警用扩展包：可选导入约 2 GB police_pack，112 万条警用变体可识别\n• 巨幕字幕布局：主字幕按屏宽自适应，最多两行自动缩放\n• 顶栏状态行：音源指示、票数、识别耗时；点内容区切换显隐\n• PS5 音频串流（实验）：同一局域网内直连主机采集\n\n⚠️ 未签名 IPA：下载后用 Sideloadly / AltStore / SideStore / Feather 等工具\n以自己的 Apple ID 签名安装。免费账号证书 7 天有效。\n\nUnofficial port of the GTA6 radio subtitle engine (GPL-3.0) to iOS/iPadOS.\nUnsigned IPA — sign with your own Apple ID via Sideloadly / AltStore.",
+      "iconURL": "https://raw.githubusercontent.com/lucaszhongsj/gtavi-radio-zh-ios/main/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "tintColor": "#E89D28",
+      "category": "utilities",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSMicrophoneUsageDescription": "需要麦克风实时采集电视/音箱外放的游戏音频，用于本地离线识别字幕；音频不会上传或保存。"
+        }
+      },
+      "version": "0.17.26",
+      "buildVersion": "14",
+      "versionDate": "2026-12-17T00:45:35Z",
+      "versionDescription": "Built by GitHub Actions (commit `7389932010fa628a2572bc4abf82297811ed4dac`).\nDownload `GTA6RadioSubs-0.17.26-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+      "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.26/GTA6RadioSubs-0.17.26-unsigned.ipa",
+      "size": 222682282,
+      "versions": [
+        {
+          "version": "0.17.26",
+          "buildVersion": "14",
+          "date": "2026-12-17T00:45:35Z",
+          "localizedDescription": "Built by GitHub Actions (commit `7389932010fa628a2572bc4abf82297811ed4dac`).\nDownload `GTA6RadioSubs-0.17.26-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+          "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.26/GTA6RadioSubs-0.17.26-unsigned.ipa",
+          "size": 222682282,
+          "sha256": "c70b2b699304d9574264e4dc8c18be449255ef465dc908a93975ad4813f8bdfb",
+          "minOSVersion": "16.0"
+        },
+        {
+          "version": "0.17.15",
+          "date": "2026-12-16T09:45:04Z",
+          "localizedDescription": "Built by GitHub Actions (commit `ca9cfeb5d24434e9e3de31ee947d6e8c00b5894e`).\nDownload `GTA6RadioSubs-0.17.15-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+          "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.15/GTA6RadioSubs-0.17.15-unsigned.ipa",
+          "size": 222679534,
+          "sha256": "fd7efe73f484ea830bda9cf0711ade24338d0e0eb609cf3556b50195a632aded",
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.17.14",
+          "date": "2026-12-16T09:34:37Z",
+          "localizedDescription": "Built by GitHub Actions (commit `dc69749586b82785a2af23b3dc1783b913bea105`).\nDownload `GTA6RadioSubs-0.17.14-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+          "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.14/GTA6RadioSubs-0.17.14-unsigned.ipa",
+          "size": 221822029,
+          "sha256": "7cdea34770147dc905d3a306b22516ae5d76609df82df0c5eefb523b6b3fdd53",
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.17.4",
+          "date": "2026-12-14T09:44:09Z",
+          "localizedDescription": "Built by GitHub Actions (commit `a4e659e3f573527786233dc5599504c163f987af`).\nDownload `GTA6RadioSubs-0.17.4-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+          "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.4/GTA6RadioSubs-0.17.4-unsigned.ipa",
+          "size": 221812670,
+          "sha256": "9acb8eab48d309ff7bcf0a996851d0bcad8ac2e5d21225f0bad1e179fbbdc5b8",
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.17.1",
+          "date": "2026-12-13T07:59:44Z",
+          "localizedDescription": "Built by GitHub Actions (commit `d1ed5c531fa14f326b524e4f9213bcc7a0075746`).\nDownload `GTA6RadioSubs-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+          "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.17.1/GTA6RadioSubs-unsigned.ipa",
+          "size": 221811558,
+          "sha256": "91946a9599c164a4a78edb15a6a729046adef8e4a7790474a15f71d83490b942",
+          "minOSVersion": "17.0"
+        },
+        {
+          "version": "0.16.3",
+          "date": "2026-12-12T11:46:57Z",
+          "localizedDescription": "Built by GitHub Actions (commit `d70534a74684b41198b6d0055640ccca2a09af37`).\nDownload `GTA6RadioSubs-unsigned.ipa` and sign it with Sideloadly / AltStore using your own Apple ID.",
+          "downloadURL": "https://github.com/lucaszhongsj/gtavi-radio-zh-ios/releases/download/v0.16.3/GTA6RadioSubs-unsigned.ipa",
+          "size": 221811587,
+          "sha256": "b476b35d613d98a6bc5ca1924161bfb4456730e349304db311d2e35e70029d21",
+          "minOSVersion": "17.0"
+        }
+      ]
+    }
+  ],
+  "news": []
+}

@@ -150,8 +150,6 @@ def render_readme_source_block(source_url: str, repo: str) -> None:
 · [AltDirect](https://altdirect.app/?url={source_url})
 
 源地址：{source_url}
-手动重新生成：`python3 scripts/update_altstore_source.py`；本地 `origin` 需指向
-GitHub 仓库，否则先设置 `GITHUB_REPOSITORY={repo}`。
 {README_SOURCE_BLOCK_END}"""
     README_PATH.write_text(
         readme[:start] + block + readme[end + len(README_SOURCE_BLOCK_END):],

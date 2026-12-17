@@ -151,10 +151,9 @@ def render_readme_source_block(source_url: str, repo: str) -> None:
 
 源地址：{source_url}
 {README_SOURCE_BLOCK_END}"""
-    README_PATH.write_text(
-        readme[:start] + block + readme[end + len(README_SOURCE_BLOCK_END):],
-        encoding="utf-8",
-    )
+    updated = readme[:start] + block + readme[end + len(README_SOURCE_BLOCK_END):]
+    if updated != readme:
+        README_PATH.write_text(updated, encoding="utf-8")
 
 
 def main() -> None:

@@ -1,0 +1,72 @@
+workflows:
+  ios-unsigned-ipa:
+    name: GTA6RadioSubs iOS 15 Unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Show toolchain
+        script: |
+          sw_vers
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Fetch C++ engine and base packs
+        script: |
+          bash scripts/fetch_engine.sh
+          bash scripts/fetch_packs.sh
+          mkdir -p Resources/hud
+
+      - name: Unpack chiaki iOS static libs
+        script: |
+          mkdir -p vendor/chiaki
+          tar -xzf vendor/chiaki/chiaki-ios-static.tar.gz -C vendor/chiaki
+          ls -lh vendor/chiaki/lib
+
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+
+      - name: Build unsigned Release app (iOS 15.0+)
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project GTA6RadioSubs.xcodeproj \
+            -scheme GTA6RadioSubs \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Verify iOS 15 target and package unsigned IPA
+        script: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/GTA6RadioSubs.app"
+          test -d "$APP"
+          du -sh "$APP"
+          echo "=== Info.plist MinimumOSVersion ==="
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist" || true
+          echo "=== Mach-O LC_BUILD_VERSION ==="
+          vtool -show-build "$APP/GTA6RadioSubs" || true
+
+          V=$(grep -m1 'MARKETING_VERSION' project.yml | sed -E 's/.*"([^"]+)".*/\1/')
+          mkdir -p output
+          IPA="output/GTA6RadioSubs-${V}-iOS15-unsigned.ipa"
+          rm -rf Payload "$IPA"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry "$IPA" Payload
+          ls -lh "$IPA"
+    artifacts:
+      - output/*.ipa

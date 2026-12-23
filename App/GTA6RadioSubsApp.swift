@@ -9,7 +9,6 @@ struct GTA6RadioSubsApp: App {
             RootView(model: model)
                 .preferredColorScheme(.dark)
                 .statusBarHidden(true)
-                .persistentSystemOverlays(.hidden)
         }
     }
 }

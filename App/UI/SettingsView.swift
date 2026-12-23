@@ -10,7 +10,7 @@ struct SettingsView: View {
     @State private var showPicker = false
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 displaySection
                 sensitivitySection
@@ -27,7 +27,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .presentationDetents([.large])
+        .navigationViewStyle(.stack)
         .sheet(isPresented: $showPicker) {
             DocumentPicker { url in
                 showPicker = false

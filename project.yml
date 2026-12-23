@@ -2,7 +2,7 @@ name: GTA6RadioSubs
 options:
   bundleIdPrefix: com.gtaviradio
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "15.0"
   createIntermediateGroups: true
   groupSortPosition: top
 
@@ -37,7 +37,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.gtaviradio.subtitles.ios
         PRODUCT_NAME: GTA6RadioSubs
         TARGETED_DEVICE_FAMILY: "1,2"
-        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
         MARKETING_VERSION: "0.17.26"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_OBJC_BRIDGING_HEADER: App/Bridge.h

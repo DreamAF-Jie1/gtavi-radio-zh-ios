@@ -10,7 +10,7 @@ struct DebugView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     metricsGrid
@@ -37,38 +37,19 @@ struct DebugView: View {
                 }
             }
         }
-        .presentationDetents([.large])
+        .navigationViewStyle(.stack)
     }
 
     private var metricsGrid: some View {
-        Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 8) {
-            GridRow {
-                metric("状态", model.phase.label)
-                metric("阶段", stageName(model.stage))
-            }
-            GridRow {
-                metric("电平", "\(Int(model.levelDb)) dB")
-                metric("耗时", "\(Int(model.matchMs)) ms")
-            }
-            GridRow {
-                metric("票数", "\(model.votes)")
-                metric("置信", String(format: "%.2f", model.confidence))
-            }
-            GridRow {
-                metric("声道", "\(model.effChannels)/\(model.physChannels)")
-                metric("线程", "\(model.workers)")
-            }
-            GridRow {
-                metric("步进 EMA", "\(Int(model.stepEmaMs)) ms")
-                metric("降频档", "L\(model.throttle)")
-            }
-            GridRow {
-                metric("会话重建", "\(model.sessionBuilds) 次")
-                metric("tap 重启", "\(model.tapRestarts) 次")
-            }
-            GridRow {
-                metric("警用库", model.policeStatus)
-                metric("警用命中", "\(model.policeHits) 次")
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                metricRow(metric("状态", model.phase.label), metric("阶段", stageName(model.stage)))
+                metricRow(metric("电平", "\(Int(model.levelDb)) dB"), metric("耗时", "\(Int(model.matchMs)) ms"))
+                metricRow(metric("票数", "\(model.votes)"), metric("置信", String(format: "%.2f", model.confidence)))
+                metricRow(metric("声道", "\(model.effChannels)/\(model.physChannels)"), metric("线程", "\(model.workers)"))
+                metricRow(metric("步进 EMA", "\(Int(model.stepEmaMs)) ms"), metric("降频档", "L\(model.throttle)"))
+                metricRow(metric("会话重建", "\(model.sessionBuilds) 次"), metric("tap 重启", "\(model.tapRestarts) 次"))
+                metricRow(metric("警用库", model.policeStatus), metric("警用命中", "\(model.policeHits) 次"))
             }
             HStack {
                 Button(model.discovering ? "扫描中…" : "扫描局域网主机") { model.scanHosts() }
@@ -149,20 +130,18 @@ struct DebugView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            GridRow {
-                metric("版本", model.appVersion)
-                metric("警情包", model.hudPackReady ? "已加载" : "缺失")
-            }
-            GridRow {
-                metric("警情字段", "\(model.hudRows.count) 项")
-                metric("输入源", model.sourceDisplay)
-            }
-            GridRow {
-                metric("输入源", model.sourceDisplay)
-                metric("采音", "\(model.effChannels)/\(model.physChannels) ch")
-            }
+            metricRow(metric("版本", model.appVersion), metric("警情包", model.hudPackReady ? "已加载" : "缺失"))
+            metricRow(metric("警情字段", "\(model.hudRows.count) 项"), metric("输入源", model.sourceDisplay))
+            metricRow(metric("输入源", model.sourceDisplay), metric("采音", "\(model.effChannels)/\(model.physChannels) ch"))
         }
         .font(.system(size: 13))
+    }
+
+    private func metricRow<L: View, R: View>(_ left: L, _ right: R) -> some View {
+        HStack(alignment: .top, spacing: 18) {
+            left.frame(maxWidth: .infinity, alignment: .leading)
+            right.frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func metric(_ title: String, _ value: String) -> some View {

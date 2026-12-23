@@ -54,17 +54,24 @@ jobs:
       - name: Fetch police HUD pack
         run: |
           mkdir -p Resources/hud
-          curl -fL --retry 4 --retry-delay 2 -o /tmp/hud.zip \
-            https://github.com/nightdark-ui/gtavi-radio-zh-ios/releases/download/hud-pack-v1/police-hud-pack.zip
-          unzip -o /tmp/hud.zip -d Resources/hud
+          if curl -fL --retry 2 --retry-delay 2 -o /tmp/hud.zip \
+            https://github.com/nightdark-ui/gtavi-radio-zh-ios/releases/download/hud-pack-v1/police-hud-pack.zip; then
+            unzip -o /tmp/hud.zip -d Resources/hud
+          else
+            echo "police-hud-pack.zip not available (404), continuing without bundled HUD pack"
+          fi
           ls -lh Resources/hud
 
-      - name: Fetch chiaki iOS libs
+      - name: Unpack chiaki iOS libs
         run: |
           mkdir -p vendor/chiaki
-          curl -fL --retry 4 --retry-delay 2 -o /tmp/chiaki-libs.tar.gz \
-            https://github.com/nightdark-ui/gtavi-radio-zh-ios/releases/download/chiaki-libs-v1/chiaki-ios-static.tar.gz
-          tar -xzf /tmp/chiaki-libs.tar.gz -C vendor/chiaki
+          if [ -f vendor/chiaki/chiaki-ios-static.tar.gz ]; then
+            tar -xzf vendor/chiaki/chiaki-ios-static.tar.gz -C vendor/chiaki
+          else
+            curl -fL --retry 4 --retry-delay 2 -o /tmp/chiaki-libs.tar.gz \
+              https://github.com/nightdark-ui/gtavi-radio-zh-ios/releases/download/chiaki-libs-v1/chiaki-ios-static.tar.gz
+            tar -xzf /tmp/chiaki-libs.tar.gz -C vendor/chiaki
+          fi
           ls -lh vendor/chiaki/lib | head
 
       - name: Read version

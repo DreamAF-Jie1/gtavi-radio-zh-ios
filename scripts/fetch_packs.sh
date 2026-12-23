@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/Resources/packs"
-ZIP_URL="https://github.com/nightdark-ui/gtavi-radio-zh-ios/releases/download/packs-2026.12.7/base_packs.zip"
+ZIP_URL="https://github.com/cuicui-V5/gtavi-radio-zh-android/releases/download/packs-v1.0.0/base_packs.zip"
 
 mkdir -p "$DEST"
 
